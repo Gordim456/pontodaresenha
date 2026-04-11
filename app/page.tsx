@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, useEffect } from 'react'
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Instagram } from 'lucide-react'
 import { StoreProvider } from '@/lib/store'
 import { LoadingScreen } from '@/components/loading-screen'
 import { Header } from '@/components/header'
@@ -59,20 +60,96 @@ function CatalogContent() {
           <LocationSection />
         </main>
 
-        <footer className="border-t border-border/50 bg-card py-8">
-          <div className="mx-auto max-w-7xl px-4 text-center">
-            <p className="font-serif text-lg font-bold text-foreground">
-              Ponto da Resenha
-            </p>
-            <p className="text-primary text-xs font-medium tracking-widest uppercase mt-1">
-              Petiscaria
-            </p>
-            <p className="mt-4 text-sm text-muted-foreground">
-              O melhor lugar para a sua resenha
-            </p>
-            <p className="mt-2 text-xs text-muted-foreground/70">
-              Beba com moderacao. Proibido para menores de 18 anos.
-            </p>
+        <footer className="relative border-t border-border/50 bg-card py-10 overflow-hidden">
+          {/* Background decoration */}
+          <div className="absolute inset-0 pointer-events-none">
+            <div className="absolute left-1/4 top-0 h-32 w-32 rounded-full bg-primary/5 blur-3xl" />
+            <div className="absolute right-1/4 bottom-0 h-32 w-32 rounded-full bg-amber-500/5 blur-3xl" />
+          </div>
+
+          <div className="relative mx-auto max-w-7xl px-4">
+            {/* Main content */}
+            <div className="text-center mb-8">
+              <motion.p 
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="font-serif text-xl font-bold text-foreground"
+              >
+                Ponto da Resenha
+              </motion.p>
+              <motion.p 
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.1 }}
+                className="text-primary text-xs font-semibold tracking-[0.2em] uppercase mt-1"
+              >
+                Petiscaria
+              </motion.p>
+              <motion.p 
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 }}
+                className="mt-3 text-sm text-muted-foreground"
+              >
+                O melhor lugar para a sua resenha
+              </motion.p>
+            </div>
+
+            {/* Divider */}
+            <motion.div 
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+              className="mx-auto mb-6 h-px w-32 bg-gradient-to-r from-transparent via-primary/50 to-transparent"
+            />
+
+            {/* Developer credits */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.4 }}
+              className="flex flex-col items-center gap-3"
+            >
+              <p className="text-xs text-muted-foreground/70">
+                Desenvolvido por
+              </p>
+              <motion.a
+                href="https://www.instagram.com/gv_software/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-2 rounded-full bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-orange-500/10 px-4 py-2 transition-all hover:from-purple-500/20 hover:via-pink-500/20 hover:to-orange-500/20"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500">
+                  <Instagram className="h-3.5 w-3.5 text-white" />
+                </div>
+                <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-sm font-semibold text-transparent">
+                  @gv_software
+                </span>
+              </motion.a>
+            </motion.div>
+
+            {/* Copyright and legal */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.5 }}
+              className="mt-8 flex flex-col items-center gap-2"
+            >
+              <p className="text-xs text-muted-foreground/60">
+                © {new Date().getFullYear()} Ponto da Resenha. Todos os direitos reservados.
+              </p>
+              <p className="text-[10px] text-muted-foreground/40">
+                Beba com moderacao. Proibido para menores de 18 anos.
+              </p>
+            </motion.div>
           </div>
         </footer>
 
