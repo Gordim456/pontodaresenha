@@ -81,7 +81,7 @@ const initialProducts: Product[] = [
   {
     id: '1',
     name: 'Combo Premium',
-    description: 'Whisky Red Label 1L + 4 Energéticos + Gelo',
+    description: 'Whisky Red Label 1L + 4 Energeticos + Gelo',
     price: 189.90,
     image: '/products/combo-premium.jpg',
     category: 'Combos'
@@ -137,7 +137,7 @@ const initialProducts: Product[] = [
   {
     id: '8',
     name: 'Aperol Spritz Kit',
-    description: 'Aperol 750ml + Prosecco + Água com gás',
+    description: 'Aperol 750ml + Prosecco + Agua com gas',
     price: 169.90,
     image: '/products/aperol-kit.jpg',
     category: 'Drinks'

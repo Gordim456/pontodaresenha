@@ -22,7 +22,7 @@ export function ProductCard({ product, index }: ProductCardProps) {
     }).format(price)
   }
 
-  const hasImage = product.image && product.image.length > 0 && !product.image.includes('default')
+  const hasImage = Boolean(product.image && product.image.length > 0)
 
   return (
     <motion.div
