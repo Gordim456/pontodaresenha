@@ -23,7 +23,7 @@ function CatalogContent() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsLoading(false)
-    }, 2000)
+    }, 2500)
     return () => clearTimeout(timer)
   }, [])
 
@@ -59,13 +59,19 @@ function CatalogContent() {
           <LocationSection />
         </main>
 
-        <footer className="border-t border-border bg-card py-6">
+        <footer className="border-t border-border/50 bg-card py-8">
           <div className="mx-auto max-w-7xl px-4 text-center">
-            <p className="text-sm text-muted-foreground">
-              © 2024 Premium Drinks. Todos os direitos reservados.
+            <p className="font-serif text-lg font-bold text-foreground">
+              Ponto da Resenha
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Beba com moderação. Proibido para menores de 18 anos.
+            <p className="text-primary text-xs font-medium tracking-widest uppercase mt-1">
+              Petiscaria
+            </p>
+            <p className="mt-4 text-sm text-muted-foreground">
+              O melhor lugar para a sua resenha
+            </p>
+            <p className="mt-2 text-xs text-muted-foreground/70">
+              Beba com moderacao. Proibido para menores de 18 anos.
             </p>
           </div>
         </footer>

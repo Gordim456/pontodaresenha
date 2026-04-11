@@ -21,8 +21,8 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: 'Premium Drinks - Catálogo de Bebidas',
-  description: 'Catálogo premium de bebidas com entrega rápida. Whisky, Vodka, Drinks e muito mais.',
+  title: 'Ponto da Resenha - Petiscaria',
+  description: 'O melhor lugar para a sua resenha! Petiscos, drinks e muito mais. Faca seu pedido pelo catalogo.',
   generator: 'v0.app',
   icons: {
     icon: [
