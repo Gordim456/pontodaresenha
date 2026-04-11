@@ -155,7 +155,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-background p-6 shadow-2xl max-h-[92dvh]"
+            className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md lg:max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-background p-5 sm:p-6 lg:p-8 shadow-2xl max-h-[92dvh]"
           >
             <div className="mb-6 flex items-center justify-between">
               <h2 className="font-serif text-xl font-bold text-foreground">
