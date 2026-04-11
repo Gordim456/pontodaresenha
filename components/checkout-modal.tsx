@@ -71,88 +71,65 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
         ? 'change' 
         : 'insufficient'
 
-  const handleSubmit = () => {
-    const orderId = Date.now().toString()
-    const customerId = Date.now().toString()
-
-    // Salvar cliente
-    if (formData.name || formData.phone) {
-      addCustomer({
-        id: customerId,
-        name: formData.name,
-        lastName: '',
-        phone: formData.phone
-      })
-    }
-
-    // Criar pedido
-    const order: Order = {
-      id: orderId,
-      items: cart,
-      total: cartTotal,
-      customer: {
-        name: formData.name,
-        lastName: '',
-        phone: formData.phone
-      },
-      orderType,
-      paymentMethod,
-      cashAmount: paymentMethod === 'cash' ? cashAmountNum : undefined,
-      status: 'pending',
-      createdAt: new Date()
-    }
-
-    addOrder(order)
-
-    // Gerar mensagem WhatsApp
-    const orderTypeLabels = {
-      delivery: 'Entrega',
-      pickup: 'Retirar na loja',
-      local: 'Consumir no local'
-    }
-
-    const paymentLabels = {
-      pix: 'Pix',
-      card: 'Cartao',
-      cash: 'Dinheiro'
-    }
+  const buildWhatsAppMessage = () => {
+    const orderTypeLabels = { delivery: 'Entrega', pickup: 'Retirar na loja', local: 'Consumir no local' }
+    const paymentLabels = { pix: 'Pix', card: 'Cartao', cash: 'Dinheiro' }
 
     let message = `*NOVO PEDIDO - Ponto da Resenha*\n\n`
     if (formData.name) message += `*Cliente:* ${formData.name}\n`
     if (formData.phone) message += `*Telefone:* ${formData.phone}\n`
-    message += '\n'
-    message += `*Itens:*\n`
-    
+    message += '\n*Itens:*\n'
     cart.forEach(item => {
       message += `• ${item.quantity}x ${item.name} - ${formatPrice(item.price * item.quantity)}\n`
     })
-    
     message += `\n*Total:* ${formatPrice(cartTotal)}\n\n`
     message += `*Tipo:* ${orderTypeLabels[orderType]}\n`
-    
     if (orderType === 'delivery' && formData.address) {
       message += `*Endereco:* ${formData.address}`
       if (formData.addressComplement) message += ` - ${formData.addressComplement}`
       message += '\n'
     }
-
     message += `*Pagamento:* ${paymentLabels[paymentMethod]}\n`
-    
     if (paymentMethod === 'cash' && cashAmountNum > 0) {
       message += `*Pagando com:* ${formatPrice(cashAmountNum)}\n`
-      if (changeStatus === 'exact') {
-        message += `Sem troco\n`
-      } else if (changeStatus === 'change') {
-        message += `*Troco:* ${formatPrice(cashAmountNum - cartTotal)}\n`
-      }
+      if (changeStatus === 'exact') message += `Sem troco\n`
+      else if (changeStatus === 'change') message += `*Troco:* ${formatPrice(cashAmountNum - cartTotal)}\n`
+    }
+    return message
+  }
+
+  const handleConfirm = () => {
+    const orderId = Date.now().toString()
+    const customerId = Date.now().toString()
+
+    if (formData.name || formData.phone) {
+      addCustomer({ id: customerId, name: formData.name, lastName: '', phone: formData.phone })
     }
 
-    // Abrir WhatsApp
+    addOrder({
+      id: orderId,
+      items: cart,
+      total: cartTotal,
+      customer: { name: formData.name, lastName: '', phone: formData.phone },
+      orderType,
+      paymentMethod,
+      cashAmount: paymentMethod === 'cash' ? cashAmountNum : undefined,
+      status: 'pending',
+      createdAt: new Date()
+    })
+
+    // Vai para tela de sucesso sem limpar o carrinho ainda
+    setStep(4)
+  }
+
+  const handleSendWhatsApp = () => {
+    const message = buildWhatsAppMessage()
     const whatsappNumber = '5511999999999'
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
     window.open(whatsappUrl, '_blank')
+  }
 
-    // Limpar e fechar
+  const handleClose = () => {
     clearCart()
     onClose()
     setStep(1)
@@ -170,7 +147,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={onClose}
+              onClick={step === 4 ? handleClose : onClose}
             className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm"
           />
           
@@ -184,19 +161,19 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
               <h2 className="font-serif text-xl font-bold text-foreground">
                 Finalizar Pedido
               </h2>
-              <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full">
+              <Button variant="ghost" size="icon" onClick={step === 4 ? handleClose : onClose} className="rounded-full">
                 <X className="h-5 w-5" />
               </Button>
             </div>
 
             {/* Progress indicator */}
             <div className="mb-6 flex gap-2">
-              {[1, 2, 3].map((s) => (
+              {[1, 2, 3, 4].map((s) => (
                 <div
                   key={s}
                   className={cn(
-                    "h-1 flex-1 rounded-full transition-colors",
-                    step >= s ? "bg-primary" : "bg-secondary"
+                    "h-1 flex-1 rounded-full transition-all duration-300",
+                    s === 4 && step === 4 ? "bg-green-500" : step >= s ? "bg-primary" : "bg-secondary"
                   )}
                 />
               ))}
@@ -439,12 +416,86 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                       Voltar
                     </Button>
                     <Button
-                      className="h-11 flex-1 gap-2 bg-green-600 font-semibold text-white shadow-lg shadow-green-900/30 hover:bg-green-700"
-                      onClick={handleSubmit}
+                      className="h-11 flex-1 gap-2 bg-primary font-semibold text-primary-foreground shadow-lg shadow-primary/25 hover:brightness-110"
+                      onClick={handleConfirm}
                       disabled={paymentMethod === 'cash' && changeStatus === 'insufficient'}
                     >
-                      <MessageCircle className="h-4 w-4" />
-                      Pedir no WhatsApp
+                      <CheckCircle className="h-4 w-4" />
+                      Finalizar Pedido
+                    </Button>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* STEP 4 — Pedido confirmado */}
+              {step === 4 && (
+                <motion.div
+                  key="step4"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="flex flex-col items-center gap-5 py-4 text-center"
+                >
+                  {/* Icone animado de sucesso */}
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: 'spring', damping: 12, stiffness: 200, delay: 0.1 }}
+                    className="relative flex h-24 w-24 items-center justify-center rounded-full bg-green-500/15"
+                  >
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ delay: 0.25, type: 'spring', damping: 10 }}
+                      className="flex h-16 w-16 items-center justify-center rounded-full bg-green-500"
+                    >
+                      <CheckCircle className="h-9 w-9 text-white" />
+                    </motion.div>
+                    {/* Anel pulsante */}
+                    <motion.div
+                      className="absolute inset-0 rounded-full border-2 border-green-500/40"
+                      animate={{ scale: [1, 1.3, 1], opacity: [0.7, 0, 0.7] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                    />
+                  </motion.div>
+
+                  <div className="space-y-1">
+                    <h3 className="text-xl font-bold text-foreground">Pedido Confirmado!</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {formData.name ? `Obrigado, ${formData.name}! ` : ''}
+                      Seu pedido foi registrado com sucesso.
+                    </p>
+                  </div>
+
+                  {/* Resumo */}
+                  <div className="w-full rounded-xl border border-border/50 bg-secondary/30 p-4 text-left space-y-1.5">
+                    {cart.map(item => (
+                      <div key={item.id} className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">{item.quantity}x {item.name}</span>
+                        <span className="text-foreground font-medium">{formatPrice(item.price * item.quantity)}</span>
+                      </div>
+                    ))}
+                    <div className="mt-2 flex justify-between border-t border-border/50 pt-2">
+                      <span className="font-semibold text-foreground">Total</span>
+                      <span className="font-bold text-primary">{formatPrice(cartTotal)}</span>
+                    </div>
+                  </div>
+
+                  {/* Botoes */}
+                  <div className="w-full space-y-3">
+                    <Button
+                      className="h-12 w-full gap-2 bg-green-600 font-semibold text-white shadow-lg shadow-green-900/30 hover:bg-green-700"
+                      onClick={handleSendWhatsApp}
+                    >
+                      <MessageCircle className="h-5 w-5" />
+                      Enviar pelo WhatsApp
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="h-11 w-full border-border/50 text-muted-foreground"
+                      onClick={handleClose}
+                    >
+                      Fechar
                     </Button>
                   </div>
                 </motion.div>
