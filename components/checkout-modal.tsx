@@ -38,8 +38,9 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
   const [cashAmount, setCashAmount] = useState('')
   const [formData, setFormData] = useState({
     name: '',
-    lastName: '',
-    phone: ''
+    phone: '',
+    address: '',
+    addressComplement: '',
   })
 
   const formatPrice = (price: number) => {
@@ -79,7 +80,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
       addCustomer({
         id: customerId,
         name: formData.name,
-        lastName: formData.lastName,
+        lastName: '',
         phone: formData.phone
       })
     }
@@ -91,7 +92,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
       total: cartTotal,
       customer: {
         name: formData.name,
-        lastName: formData.lastName,
+        lastName: '',
         phone: formData.phone
       },
       orderType,
@@ -105,41 +106,49 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
 
     // Gerar mensagem WhatsApp
     const orderTypeLabels = {
-      delivery: '🚚 Entrega',
-      pickup: '🏪 Retirar na loja',
-      local: '🍽️ Consumir no local'
+      delivery: 'Entrega',
+      pickup: 'Retirar na loja',
+      local: 'Consumir no local'
     }
 
     const paymentLabels = {
-      pix: '📱 Pix',
-      card: '💳 Cartão',
-      cash: '💵 Dinheiro'
+      pix: 'Pix',
+      card: 'Cartao',
+      cash: 'Dinheiro'
     }
 
-    let message = `🍷 *NOVO PEDIDO*\n\n`
-    message += `👤 *Cliente:* ${formData.name}${formData.lastName ? ' ' + formData.lastName : ''}\n`
-    message += `📞 *Telefone:* ${formData.phone}\n\n`
-    message += `📦 *Itens:*\n`
+    let message = `*NOVO PEDIDO - Ponto da Resenha*\n\n`
+    if (formData.name) message += `*Cliente:* ${formData.name}\n`
+    if (formData.phone) message += `*Telefone:* ${formData.phone}\n`
+    message += '\n'
+    message += `*Itens:*\n`
     
     cart.forEach(item => {
       message += `• ${item.quantity}x ${item.name} - ${formatPrice(item.price * item.quantity)}\n`
     })
     
-    message += `\n💰 *Total:* ${formatPrice(cartTotal)}\n\n`
-    message += `📍 *Tipo:* ${orderTypeLabels[orderType]}\n`
-    message += `💳 *Pagamento:* ${paymentLabels[paymentMethod]}\n`
+    message += `\n*Total:* ${formatPrice(cartTotal)}\n\n`
+    message += `*Tipo:* ${orderTypeLabels[orderType]}\n`
+    
+    if (orderType === 'delivery' && formData.address) {
+      message += `*Endereco:* ${formData.address}`
+      if (formData.addressComplement) message += ` - ${formData.addressComplement}`
+      message += '\n'
+    }
+
+    message += `*Pagamento:* ${paymentLabels[paymentMethod]}\n`
     
     if (paymentMethod === 'cash' && cashAmountNum > 0) {
-      message += `💵 *Pagando com:* ${formatPrice(cashAmountNum)}\n`
+      message += `*Pagando com:* ${formatPrice(cashAmountNum)}\n`
       if (changeStatus === 'exact') {
-        message += `✅ Sem troco\n`
+        message += `Sem troco\n`
       } else if (changeStatus === 'change') {
-        message += `💸 *Troco:* ${formatPrice(cashAmountNum - cartTotal)}\n`
+        message += `*Troco:* ${formatPrice(cashAmountNum - cartTotal)}\n`
       }
     }
 
     // Abrir WhatsApp
-    const whatsappNumber = '5511999999999' // Substituir pelo número real
+    const whatsappNumber = '5511999999999'
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
     window.open(whatsappUrl, '_blank')
 
@@ -147,11 +156,11 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
     clearCart()
     onClose()
     setStep(1)
-    setFormData({ name: '', lastName: '', phone: '' })
+    setFormData({ name: '', phone: '', address: '', addressComplement: '' })
     setCashAmount('')
   }
 
-  const isFormValid = formData.name.trim() !== '' && formData.phone.trim() !== ''
+  const isDeliveryValid = orderType !== 'delivery' || formData.address.trim() !== ''
 
   return (
     <AnimatePresence>
@@ -169,7 +178,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-border bg-background p-6 shadow-2xl"
+            className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-background p-6 shadow-2xl max-h-[92dvh]"
           >
             <div className="mb-6 flex items-center justify-between">
               <h2 className="font-serif text-xl font-bold text-foreground">
@@ -194,6 +203,8 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
             </div>
 
             <AnimatePresence mode="wait">
+
+              {/* STEP 1 — Identificacao */}
               {step === 1 && (
                 <motion.div
                   key="step1"
@@ -202,29 +213,42 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                   exit={{ opacity: 0, x: -20 }}
                   className="space-y-4"
                 >
-                  <h3 className="text-lg font-medium text-foreground">Tipo do Pedido</h3>
-                  <div className="grid grid-cols-3 gap-3">
-                    {orderTypes.map(({ value, label, icon: Icon }) => (
-                      <motion.button
-                        key={value}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={() => setOrderType(value)}
-                        className={cn(
-                          "flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all",
-                          orderType === value
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-border bg-card text-muted-foreground hover:border-primary/50"
-                        )}
-                      >
-                        <Icon className="h-6 w-6" />
-                        <span className="text-sm font-medium">{label}</span>
-                      </motion.button>
-                    ))}
+                  <div>
+                    <h3 className="text-lg font-semibold text-foreground">Identificacao</h3>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Campos opcionais, mas facilitam seu atendimento</p>
                   </div>
-                  
-                  <Button 
-                    className="mt-6 w-full bg-primary text-primary-foreground" 
+
+                  <div className="space-y-3">
+                    <div>
+                      <Label htmlFor="name" className="text-sm text-foreground">
+                        Nome <span className="text-muted-foreground">(opcional)</span>
+                      </Label>
+                      <Input
+                        id="name"
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        placeholder="Como devemos te chamar?"
+                        className="mt-1.5 h-11 bg-secondary/50 border-border/50 focus:border-primary"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="phone" className="text-sm text-foreground">
+                        Telefone / WhatsApp <span className="text-muted-foreground">(opcional)</span>
+                      </Label>
+                      <Input
+                        id="phone"
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        placeholder="(00) 00000-0000"
+                        inputMode="tel"
+                        className="mt-1.5 h-11 bg-secondary/50 border-border/50 focus:border-primary"
+                      />
+                    </div>
+                  </div>
+
+                  <Button
+                    className="mt-2 h-11 w-full bg-primary font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:brightness-110"
                     onClick={() => setStep(2)}
                   >
                     Continuar
@@ -232,6 +256,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                 </motion.div>
               )}
 
+              {/* STEP 2 — Tipo de pedido + endereco */}
               {step === 2 && (
                 <motion.div
                   key="step2"
@@ -240,55 +265,83 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                   exit={{ opacity: 0, x: -20 }}
                   className="space-y-4"
                 >
-                  <h3 className="text-lg font-medium text-foreground">Seus Dados</h3>
-                  
-                  <div className="space-y-3">
-                    <div>
-                      <Label htmlFor="name" className="text-foreground">Nome *</Label>
-                      <Input
-                        id="name"
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder="Seu nome"
-                        className="mt-1 bg-input border-border"
-                      />
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="lastName" className="text-foreground">Sobrenome</Label>
-                      <Input
-                        id="lastName"
-                        value={formData.lastName}
-                        onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                        placeholder="Seu sobrenome (opcional)"
-                        className="mt-1 bg-input border-border"
-                      />
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="phone" className="text-foreground">Telefone *</Label>
-                      <Input
-                        id="phone"
-                        value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        placeholder="(11) 99999-9999"
-                        className="mt-1 bg-input border-border"
-                      />
-                    </div>
+                  <h3 className="text-lg font-semibold text-foreground">Como deseja receber?</h3>
+
+                  <div className="grid grid-cols-3 gap-3">
+                    {orderTypes.map(({ value, label, icon: Icon }) => (
+                      <motion.button
+                        key={value}
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.97 }}
+                        onClick={() => setOrderType(value)}
+                        className={cn(
+                          "flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all",
+                          orderType === value
+                            ? "border-primary bg-primary/10 text-primary shadow-sm shadow-primary/20"
+                            : "border-border bg-card text-muted-foreground hover:border-primary/40"
+                        )}
+                      >
+                        <Icon className="h-6 w-6" />
+                        <span className="text-xs font-semibold leading-tight text-center">{label}</span>
+                      </motion.button>
+                    ))}
                   </div>
-                  
-                  <div className="flex gap-3 pt-4">
-                    <Button 
-                      variant="outline" 
-                      onClick={() => setStep(1)}
-                      className="flex-1"
-                    >
+
+                  {/* Endereco — aparece apenas para entrega */}
+                  <AnimatePresence>
+                    {orderType === 'delivery' && (
+                      <motion.div
+                        key="address-fields"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="space-y-3 pt-1">
+                          <div className="flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2">
+                            <Truck className="h-4 w-4 shrink-0 text-primary" />
+                            <span className="text-xs font-medium text-primary">Informe o endereco para entrega</span>
+                          </div>
+
+                          <div>
+                            <Label htmlFor="address" className="text-sm text-foreground">
+                              Rua, numero e bairro <span className="text-destructive">*</span>
+                            </Label>
+                            <Input
+                              id="address"
+                              value={formData.address}
+                              onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                              placeholder="Ex: Rua das Flores, 123 - Centro"
+                              className="mt-1.5 h-11 bg-secondary/50 border-border/50 focus:border-primary"
+                            />
+                          </div>
+
+                          <div>
+                            <Label htmlFor="addressComplement" className="text-sm text-foreground">
+                              Complemento <span className="text-muted-foreground">(opcional)</span>
+                            </Label>
+                            <Input
+                              id="addressComplement"
+                              value={formData.addressComplement}
+                              onChange={(e) => setFormData({ ...formData, addressComplement: e.target.value })}
+                              placeholder="Apto, bloco, referencia..."
+                              className="mt-1.5 h-11 bg-secondary/50 border-border/50 focus:border-primary"
+                            />
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <div className="flex gap-3 pt-1">
+                    <Button variant="outline" onClick={() => setStep(1)} className="h-11 flex-1 border-border/50">
                       Voltar
                     </Button>
-                    <Button 
-                      className="flex-1 bg-primary text-primary-foreground" 
+                    <Button
+                      className="h-11 flex-1 bg-primary font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:brightness-110"
                       onClick={() => setStep(3)}
-                      disabled={!isFormValid}
+                      disabled={!isDeliveryValid}
                     >
                       Continuar
                     </Button>
@@ -296,6 +349,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                 </motion.div>
               )}
 
+              {/* STEP 3 — Pagamento */}
               {step === 3 && (
                 <motion.div
                   key="step3"
@@ -304,106 +358,98 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                   exit={{ opacity: 0, x: -20 }}
                   className="space-y-4"
                 >
-                  <h3 className="text-lg font-medium text-foreground">Pagamento</h3>
-                  
+                  <h3 className="text-lg font-semibold text-foreground">Forma de Pagamento</h3>
+
                   <div className="grid grid-cols-3 gap-3">
                     {paymentMethods.map(({ value, label, icon: Icon }) => (
                       <motion.button
                         key={value}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.97 }}
                         onClick={() => setPaymentMethod(value)}
                         className={cn(
-                          "flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all",
+                          "flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all",
                           paymentMethod === value
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-border bg-card text-muted-foreground hover:border-primary/50"
+                            ? "border-primary bg-primary/10 text-primary shadow-sm shadow-primary/20"
+                            : "border-border bg-card text-muted-foreground hover:border-primary/40"
                         )}
                       >
                         <Icon className="h-6 w-6" />
-                        <span className="text-sm font-medium">{label}</span>
+                        <span className="text-xs font-semibold">{label}</span>
                       </motion.button>
                     ))}
                   </div>
 
-                  {paymentMethod === 'cash' && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      className="space-y-2"
-                    >
-                      <Label htmlFor="cashAmount" className="text-foreground">
-                        Com quanto vai pagar?
-                      </Label>
-                      <Input
-                        id="cashAmount"
-                        type="number"
-                        value={cashAmount}
-                        onChange={(e) => setCashAmount(e.target.value)}
-                        placeholder="0,00"
-                        className="bg-input border-border"
-                      />
-                      
-                      {changeStatus && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className={cn(
-                            "flex items-center gap-2 rounded-lg p-3 text-sm font-medium",
-                            changeStatus === 'exact' && "bg-green-500/10 text-green-500",
-                            changeStatus === 'change' && "bg-yellow-500/10 text-yellow-500",
-                            changeStatus === 'insufficient' && "bg-red-500/10 text-red-500"
-                          )}
-                        >
-                          {changeStatus === 'exact' && (
-                            <>
-                              <CheckCircle className="h-4 w-4" />
-                              Sem troco
-                            </>
-                          )}
-                          {changeStatus === 'change' && (
-                            <>
-                              <AlertCircle className="h-4 w-4" />
-                              Troco: {formatPrice(cashAmountNum - cartTotal)}
-                            </>
-                          )}
-                          {changeStatus === 'insufficient' && (
-                            <>
-                              <XCircle className="h-4 w-4" />
-                              Valor insuficiente
-                            </>
-                          )}
-                        </motion.div>
-                      )}
-                    </motion.div>
-                  )}
+                  <AnimatePresence>
+                    {paymentMethod === 'cash' && (
+                      <motion.div
+                        key="cash-fields"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="overflow-hidden space-y-2"
+                      >
+                        <Label htmlFor="cashAmount" className="text-sm text-foreground">
+                          Com quanto vai pagar?
+                        </Label>
+                        <Input
+                          id="cashAmount"
+                          type="number"
+                          value={cashAmount}
+                          onChange={(e) => setCashAmount(e.target.value)}
+                          placeholder="0,00"
+                          inputMode="decimal"
+                          className="h-11 bg-secondary/50 border-border/50 focus:border-primary"
+                        />
 
-                  <div className="rounded-xl border border-border bg-card p-4">
-                    <div className="flex items-center justify-between text-lg font-bold">
-                      <span className="text-foreground">Total</span>
-                      <span className="text-primary">{formatPrice(cartTotal)}</span>
+                        <AnimatePresence>
+                          {changeStatus && (
+                            <motion.div
+                              initial={{ opacity: 0, y: -6 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0 }}
+                              className={cn(
+                                "flex items-center gap-2 rounded-lg p-3 text-sm font-medium",
+                                changeStatus === 'exact' && "bg-green-500/10 text-green-400",
+                                changeStatus === 'change' && "bg-yellow-500/10 text-yellow-400",
+                                changeStatus === 'insufficient' && "bg-red-500/10 text-red-400"
+                              )}
+                            >
+                              {changeStatus === 'exact' && <><CheckCircle className="h-4 w-4" /> Sem troco</>}
+                              {changeStatus === 'change' && <><AlertCircle className="h-4 w-4" /> Troco: {formatPrice(cashAmountNum - cartTotal)}</>}
+                              {changeStatus === 'insufficient' && <><XCircle className="h-4 w-4" /> Valor insuficiente</>}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* Total */}
+                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-muted-foreground">Total do pedido</span>
+                      <span className="text-xl font-bold text-primary">{formatPrice(cartTotal)}</span>
                     </div>
                   </div>
-                  
-                  <div className="flex gap-3 pt-2">
-                    <Button 
-                      variant="outline" 
-                      onClick={() => setStep(2)}
-                      className="flex-1"
-                    >
+
+                  <div className="flex gap-3">
+                    <Button variant="outline" onClick={() => setStep(2)} className="h-11 flex-1 border-border/50">
                       Voltar
                     </Button>
-                    <Button 
-                      className="flex-1 gap-2 bg-green-600 text-white hover:bg-green-700" 
+                    <Button
+                      className="h-11 flex-1 gap-2 bg-green-600 font-semibold text-white shadow-lg shadow-green-900/30 hover:bg-green-700"
                       onClick={handleSubmit}
                       disabled={paymentMethod === 'cash' && changeStatus === 'insufficient'}
                     >
                       <MessageCircle className="h-4 w-4" />
-                      Enviar pelo WhatsApp
+                      Pedir no WhatsApp
                     </Button>
                   </div>
                 </motion.div>
               )}
+
             </AnimatePresence>
           </motion.div>
         </>
