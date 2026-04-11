@@ -20,16 +20,19 @@ import {
   Clock,
   Eye,
   EyeOff,
-  Home,
   ImagePlus,
-  Camera
+  Camera,
+  Phone,
+  User,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react'
-import { useStore, Product, Order } from '@/lib/store'
+import { useStore, Product, Order, Customer } from '@/lib/store'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import {
   Select,
@@ -54,6 +57,9 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [showAddProduct, setShowAddProduct] = useState(false)
+  const [showAddCategory, setShowAddCategory] = useState(false)
+  const [showAddCustomer, setShowAddCustomer] = useState(false)
 
   const {
     products,
@@ -64,6 +70,7 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     addCategory,
     deleteCategory,
     customers,
+    addCustomer,
     orders,
     updateOrderStatus,
     setIsAdmin
@@ -75,9 +82,10 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     description: '',
     price: '',
     category: '',
-    imagePreview: '' as string
+    imagePreview: ''
   })
   const [newCategory, setNewCategory] = useState('')
+  const [newCustomer, setNewCustomer] = useState({ name: '', phone: '' })
   const fileInputRef = useRef<HTMLInputElement>(null)
   const editFileInputRef = useRef<HTMLInputElement>(null)
 
@@ -143,11 +151,12 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
       name: newProduct.name,
       description: newProduct.description,
       price: parseFloat(newProduct.price),
-      image: newProduct.imagePreview || '/products/default.jpg',
+      image: newProduct.imagePreview || '',
       category: newProduct.category
     })
     setNewProduct({ name: '', description: '', price: '', category: '', imagePreview: '' })
     if (fileInputRef.current) fileInputRef.current.value = ''
+    setShowAddProduct(false)
   }
 
   const handleUpdateProduct = () => {
@@ -160,6 +169,18 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     if (!newCategory.trim()) return
     addCategory(newCategory.trim())
     setNewCategory('')
+    setShowAddCategory(false)
+  }
+
+  const handleAddCustomer = () => {
+    if (!newCustomer.name.trim() || !newCustomer.phone.trim()) return
+    addCustomer({
+      id: Date.now().toString(),
+      name: newCustomer.name.trim(),
+      phone: newCustomer.phone.trim()
+    })
+    setNewCustomer({ name: '', phone: '' })
+    setShowAddCustomer(false)
   }
 
   const handleClose = () => {
@@ -186,6 +207,12 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
   const totalRevenue = orders.filter(o => o.status === 'paid').reduce((acc, o) => acc + o.total, 0)
   const pendingOrders = orders.filter(o => o.status === 'pending').length
   const totalCredit = orders.filter(o => o.status === 'credit').reduce((acc, o) => acc + o.total, 0)
+  const todayOrders = orders.filter(o => {
+    const today = new Date()
+    const orderDate = new Date(o.createdAt)
+    return orderDate.toDateString() === today.toDateString()
+  })
+  const todayRevenue = todayOrders.filter(o => o.status === 'paid').reduce((acc, o) => acc + o.total, 0)
 
   return (
     <AnimatePresence>
@@ -198,689 +225,686 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
             onClick={handleClose}
             className="fixed inset-0 z-50 bg-background/95 backdrop-blur-md"
           />
-
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-card sm:inset-3 sm:rounded-2xl sm:border sm:border-border/50 sm:shadow-2xl md:inset-6 lg:inset-10"
+            transition={{ type: "spring", damping: 25 }}
+            className="fixed inset-2 sm:inset-4 md:inset-6 lg:inset-10 z-50 flex flex-col rounded-2xl border border-border/50 bg-card shadow-2xl overflow-hidden"
           >
             {!isAuthenticated ? (
-              /* ── LOGIN SCREEN ── */
-              <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden p-6">
-                <div className="pointer-events-none absolute inset-0">
+              // Login Screen
+              <div className="relative flex flex-1 flex-col items-center justify-center p-6 overflow-hidden">
+                <div className="absolute inset-0 overflow-hidden">
                   <motion.div
-                    className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl"
+                    className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl"
                     animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
                     transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
                   />
                   <motion.div
-                    className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-amber-500/10 blur-3xl"
+                    className="absolute -bottom-20 -right-20 h-64 w-64 rounded-full bg-amber-500/10 blur-3xl"
                     animate={{ scale: [1.2, 1, 1.2], opacity: [0.2, 0.4, 0.2] }}
                     transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
                   />
                 </div>
 
                 <motion.div
-                  initial={{ scale: 0.85, opacity: 0 }}
+                  initial={{ scale: 0.8, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ delay: 0.1, type: "spring", damping: 20 }}
-                  className="relative z-10 w-full max-w-sm"
+                  className="relative z-10 w-full max-w-md"
                 >
-                  {/* Logo */}
-                  <div className="mb-8 flex flex-col items-center">
+                  <div className="mb-10 flex flex-col items-center">
                     <motion.div
                       animate={{ y: [0, -8, 0] }}
                       transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                      className="relative mb-5"
+                      className="relative mb-6"
                     >
-                      <div className="absolute -inset-4 rounded-full bg-primary/20 blur-2xl" />
+                      <div className="absolute -inset-3 rounded-full bg-primary/30 blur-xl" />
                       <Image
                         src="/logo.png"
                         alt="Ponto da Resenha"
-                        width={96}
-                        height={96}
-                        className="relative h-24 w-24 rounded-full border-2 border-primary object-cover shadow-2xl shadow-primary/30"
+                        width={100}
+                        height={100}
+                        className="relative h-24 w-24 rounded-full border-3 border-primary shadow-2xl shadow-primary/30 object-cover"
                       />
                     </motion.div>
-                    <h1 className="font-serif text-2xl font-bold text-foreground">Painel Admin</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">Ponto da Resenha - Petiscaria</p>
+                    <h1 className="font-serif text-3xl font-bold text-foreground">
+                      Painel Admin
+                    </h1>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      Ponto da Resenha - Petiscaria
+                    </p>
                   </div>
 
-                  {/* Card de login */}
-                  <div className="rounded-2xl border border-border/30 bg-secondary/30 p-6 shadow-2xl backdrop-blur-xl">
-                    {/* Icone de cadeado animado */}
-                    <div className="mb-6 flex justify-center">
-                      <motion.div
-                        animate={{ scale: [1, 1.06, 1] }}
-                        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                        className="relative"
-                      >
-                        <div className="absolute -inset-3 rounded-full bg-primary/15 blur-lg" />
-                        <div className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-primary/20 to-amber-500/20 ring-2 ring-primary/40">
-                          <Lock className="h-7 w-7 text-primary" />
-                        </div>
-                      </motion.div>
-                    </div>
-
-                    <div className="space-y-4">
-                      <div>
-                        <Label className="text-sm font-medium text-foreground/90">Senha de Acesso</Label>
-                        <div className="relative mt-2">
-                          <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                          <Input
-                            type={showPassword ? "text" : "password"}
-                            value={password}
-                            onChange={(e) => { setPassword(e.target.value); setError('') }}
-                            onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
-                            placeholder="Digite a senha"
-                            className="h-12 border-border/40 bg-background/60 pl-10 pr-12 text-base focus:border-primary"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground transition-colors hover:text-foreground"
-                          >
-                            {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                          </button>
-                        </div>
+                  <Card className="border-border/30 bg-card/80 backdrop-blur-xl shadow-2xl">
+                    <CardContent className="p-8">
+                      <div className="mb-8 flex justify-center">
+                        <motion.div
+                          className="relative"
+                          animate={{ scale: [1, 1.05, 1] }}
+                          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                        >
+                          <div className="absolute -inset-2 rounded-full bg-primary/20 blur-md" />
+                          <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-primary/20 to-amber-500/20 ring-2 ring-primary/30">
+                            <Lock className="h-8 w-8 text-primary" />
+                          </div>
+                        </motion.div>
                       </div>
+                      
+                      <div className="space-y-5">
+                        <div>
+                          <Label className="text-sm font-medium text-foreground">Senha de Acesso</Label>
+                          <div className="relative mt-2">
+                            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                              <Lock className="h-4 w-4" />
+                            </div>
+                            <Input
+                              type={showPassword ? "text" : "password"}
+                              value={password}
+                              onChange={(e) => {
+                                setPassword(e.target.value)
+                                setError('')
+                              }}
+                              onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+                              placeholder="Digite a senha"
+                              className="h-12 bg-secondary/50 border-border/50 pl-10 pr-12 text-base"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword(!showPassword)}
+                              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground"
+                            >
+                              {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                            </button>
+                          </div>
+                        </div>
 
-                      <AnimatePresence>
-                        {error && (
-                          <motion.div
-                            initial={{ opacity: 0, y: -8, height: 0 }}
-                            animate={{ opacity: 1, y: 0, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="flex items-center gap-2 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
-                          >
-                            <AlertCircle className="h-4 w-4 shrink-0" />
-                            {error}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                        <AnimatePresence>
+                          {error && (
+                            <motion.div
+                              initial={{ opacity: 0, y: -10, height: 0 }}
+                              animate={{ opacity: 1, y: 0, height: "auto" }}
+                              exit={{ opacity: 0, height: 0 }}
+                              className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive"
+                            >
+                              <AlertCircle className="h-4 w-4 shrink-0" />
+                              {error}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
 
-                      <Button
-                        onClick={handleLogin}
-                        disabled={isLoading || !password}
-                        className="h-12 w-full bg-gradient-to-r from-primary to-amber-500 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:brightness-110 disabled:opacity-50"
-                      >
-                        {isLoading ? (
-                          <motion.div
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                            className="h-5 w-5 rounded-full border-2 border-primary-foreground border-t-transparent"
-                          />
-                        ) : (
-                          "Acessar Painel"
-                        )}
-                      </Button>
-
-                      <p className="text-center text-xs text-muted-foreground/60">
-                        Area restrita para administradores
-                      </p>
-                    </div>
-                  </div>
-
-                  <Button
-                    variant="ghost"
-                    onClick={handleClose}
-                    className="mt-4 w-full text-muted-foreground hover:text-foreground"
-                  >
-                    Voltar ao catalogo
-                  </Button>
+                        <Button
+                          onClick={handleLogin}
+                          disabled={isLoading || !password}
+                          className="h-12 w-full gap-2 bg-gradient-to-r from-primary to-amber-500 text-primary-foreground text-base font-semibold shadow-lg"
+                        >
+                          {isLoading ? (
+                            <motion.div
+                              animate={{ rotate: 360 }}
+                              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                              className="h-5 w-5 rounded-full border-2 border-primary-foreground border-t-transparent"
+                            />
+                          ) : (
+                            "Acessar Painel"
+                          )}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </motion.div>
               </div>
             ) : (
-              /* ── DASHBOARD ── */
-              <div className="flex h-full flex-col overflow-hidden">
-                {/* Header fixo */}
-                <div className="flex shrink-0 items-center justify-between border-b border-border/50 bg-secondary/20 px-4 py-3 md:px-6">
+              // Admin Panel
+              <div className="flex flex-1 flex-col overflow-hidden">
+                {/* Header */}
+                <div className="flex items-center justify-between border-b border-border/50 bg-secondary/30 px-4 py-3">
                   <div className="flex items-center gap-3">
                     <Image
                       src="/logo.png"
                       alt="Ponto da Resenha"
-                      width={36}
-                      height={36}
-                      className="h-9 w-9 rounded-full border-2 border-primary object-cover"
+                      width={40}
+                      height={40}
+                      className="h-10 w-10 rounded-full border-2 border-primary object-cover"
                     />
                     <div>
-                      <h2 className="font-serif text-base font-bold leading-tight text-foreground md:text-lg">
-                        Painel Admin
-                      </h2>
-                      <p className="text-[10px] text-muted-foreground md:text-xs">
-                        Ponto da Resenha
-                      </p>
+                      <h1 className="font-serif text-lg font-bold text-foreground">Painel Admin</h1>
+                      <p className="text-xs text-muted-foreground">Ponto da Resenha</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <Button
-                      variant="outline"
-                      size="sm"
+                      variant="ghost"
+                      size="icon"
                       onClick={handleLogout}
-                      className="gap-1.5 border-border/50 text-muted-foreground hover:border-destructive hover:text-destructive"
+                      className="text-muted-foreground hover:text-foreground"
                     >
-                      <LogOut className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline text-xs">Sair</span>
+                      <LogOut className="h-5 w-5" />
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={handleClose} className="h-8 w-8 rounded-full">
-                      <X className="h-4 w-4" />
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={handleClose}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="h-5 w-5" />
                     </Button>
                   </div>
                 </div>
 
-                {/* Tabs — ocupam todo o espaco restante e scrollam internamente */}
-                <Tabs defaultValue="home" className="flex min-h-0 flex-1 flex-col">
-                  {/* TabsList fixo */}
-                  <TabsList className="mx-3 mt-3 grid shrink-0 grid-cols-5 gap-0.5 bg-secondary/50 md:mx-6">
-                    <TabsTrigger value="home" className="gap-1.5 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                      <Home className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Inicio</span>
-                    </TabsTrigger>
-                    <TabsTrigger value="orders" className="gap-1.5 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                      <ShoppingBag className="h-3.5 w-3.5" />
+                {/* Tabs */}
+                <Tabs defaultValue="pedidos" className="flex flex-1 flex-col overflow-hidden">
+                  <TabsList className="mx-4 mt-3 grid w-auto grid-cols-4 bg-secondary/50">
+                    <TabsTrigger value="pedidos" className="gap-1.5 text-xs sm:text-sm">
+                      <ShoppingBag className="h-4 w-4" />
                       <span className="hidden sm:inline">Pedidos</span>
                     </TabsTrigger>
-                    <TabsTrigger value="products" className="gap-1.5 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                      <Package className="h-3.5 w-3.5" />
+                    <TabsTrigger value="produtos" className="gap-1.5 text-xs sm:text-sm">
+                      <Package className="h-4 w-4" />
                       <span className="hidden sm:inline">Produtos</span>
                     </TabsTrigger>
-                    <TabsTrigger value="categories" className="gap-1.5 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                      <Tags className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Categ.</span>
+                    <TabsTrigger value="categorias" className="gap-1.5 text-xs sm:text-sm">
+                      <Tags className="h-4 w-4" />
+                      <span className="hidden sm:inline">Categorias</span>
                     </TabsTrigger>
-                    <TabsTrigger value="customers" className="gap-1.5 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                      <Users className="h-3.5 w-3.5" />
+                    <TabsTrigger value="clientes" className="gap-1.5 text-xs sm:text-sm">
+                      <Users className="h-4 w-4" />
                       <span className="hidden sm:inline">Clientes</span>
                     </TabsTrigger>
                   </TabsList>
 
-                  {/* ── ABA INICIO (stats so aqui) ── */}
-                  <TabsContent value="home" className="m-0 flex-1 overflow-y-auto">
-                    <div className="p-4 md:p-6">
-                      <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                        Resumo do dia
-                      </p>
-                      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                        {[
-                          { label: 'Receita', value: formatPrice(totalRevenue), icon: DollarSign, color: 'emerald' },
-                          { label: 'Pendentes', value: pendingOrders, icon: Clock, color: 'amber' },
-                          { label: 'Fiado', value: formatPrice(totalCredit), icon: TrendingUp, color: 'rose' },
-                          { label: 'Produtos', value: products.length, icon: Package, color: 'primary' },
-                        ].map(({ label, value, icon: Icon, color }, i) => (
-                          <motion.div
-                            key={label}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: i * 0.08 }}
-                          >
-                            <Card className={cn(
-                              "border-border/30",
-                              color === 'emerald' && "bg-emerald-500/5",
-                              color === 'amber' && "bg-amber-500/5",
-                              color === 'rose' && "bg-rose-500/5",
-                              color === 'primary' && "bg-primary/5",
-                            )}>
-                              <CardContent className="p-4">
-                                <div className={cn(
-                                  "mb-2 flex h-9 w-9 items-center justify-center rounded-full",
-                                  color === 'emerald' && "bg-emerald-500/15",
-                                  color === 'amber' && "bg-amber-500/15",
-                                  color === 'rose' && "bg-rose-500/15",
-                                  color === 'primary' && "bg-primary/15",
-                                )}>
-                                  <Icon className={cn(
-                                    "h-4 w-4",
-                                    color === 'emerald' && "text-emerald-400",
-                                    color === 'amber' && "text-amber-400",
-                                    color === 'rose' && "text-rose-400",
-                                    color === 'primary' && "text-primary",
-                                  )} />
-                                </div>
-                                <p className="text-xs text-muted-foreground">{label}</p>
-                                <p className={cn(
-                                  "mt-0.5 text-lg font-bold",
-                                  color === 'emerald' && "text-emerald-400",
-                                  color === 'amber' && "text-amber-400",
-                                  color === 'rose' && "text-rose-400",
-                                  color === 'primary' && "text-primary",
-                                )}>
-                                  {String(value)}
-                                </p>
-                              </CardContent>
-                            </Card>
-                          </motion.div>
-                        ))}
-                      </div>
+                  {/* Pedidos Tab */}
+                  <TabsContent value="pedidos" className="flex-1 overflow-y-auto p-4 mt-0">
+                    {/* Stats Cards */}
+                    <div className="grid grid-cols-2 gap-3 mb-6">
+                      <Card className="border-emerald-500/20 bg-emerald-500/5">
+                        <CardContent className="p-4">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10">
+                              <DollarSign className="h-5 w-5 text-emerald-400" />
+                            </div>
+                            <div>
+                              <p className="text-xs text-muted-foreground">Receita Hoje</p>
+                              <p className="text-lg font-bold text-emerald-400">{formatPrice(todayRevenue)}</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                      <Card className="border-amber-500/20 bg-amber-500/5">
+                        <CardContent className="p-4">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10">
+                              <Clock className="h-5 w-5 text-amber-400" />
+                            </div>
+                            <div>
+                              <p className="text-xs text-muted-foreground">Pendentes</p>
+                              <p className="text-lg font-bold text-amber-400">{pendingOrders}</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                      <Card className="border-rose-500/20 bg-rose-500/5">
+                        <CardContent className="p-4">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-500/10">
+                              <TrendingUp className="h-5 w-5 text-rose-400" />
+                            </div>
+                            <div>
+                              <p className="text-xs text-muted-foreground">Fiado Total</p>
+                              <p className="text-lg font-bold text-rose-400">{formatPrice(totalCredit)}</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                      <Card className="border-primary/20 bg-primary/5">
+                        <CardContent className="p-4">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                              <DollarSign className="h-5 w-5 text-primary" />
+                            </div>
+                            <div>
+                              <p className="text-xs text-muted-foreground">Total Geral</p>
+                              <p className="text-lg font-bold text-primary">{formatPrice(totalRevenue)}</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
 
-                      {/* Ultimos pedidos resumo */}
-                      {orders.length > 0 && (
-                        <div className="mt-6">
-                          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                            Ultimos pedidos
-                          </p>
-                          <div className="space-y-2">
-                            {orders.slice(0, 5).map((order) => (
-                              <div
-                                key={order.id}
-                                className="flex items-center justify-between rounded-xl border border-border/30 bg-secondary/20 px-4 py-3"
-                              >
+                    {/* Orders List */}
+                    <h3 className="mb-3 font-semibold text-foreground">Pedidos de Hoje</h3>
+                    <div className="space-y-3">
+                      {todayOrders.length === 0 ? (
+                        <Card className="border-dashed">
+                          <CardContent className="flex flex-col items-center justify-center py-12">
+                            <ShoppingBag className="mb-3 h-12 w-12 text-muted-foreground/30" />
+                            <p className="text-muted-foreground">Nenhum pedido hoje</p>
+                          </CardContent>
+                        </Card>
+                      ) : (
+                        todayOrders.map(order => (
+                          <Card key={order.id} className="border-border/50">
+                            <CardContent className="p-4">
+                              <div className="flex items-start justify-between mb-3">
                                 <div>
-                                  <p className="text-sm font-medium text-foreground">{order.customer.name}</p>
+                                  <p className="font-semibold text-foreground">{order.customer.name}</p>
                                   <p className="text-xs text-muted-foreground">{formatDate(order.createdAt)}</p>
                                 </div>
-                                <div className="flex items-center gap-3">
-                                  <p className="text-sm font-semibold text-primary">{formatPrice(order.total)}</p>
-                                  <Badge className={cn("border text-xs", getStatusColor(order.status))}>
-                                    {getStatusLabel(order.status)}
-                                  </Badge>
+                                <Badge className={cn("border", getStatusColor(order.status))}>
+                                  {getStatusLabel(order.status)}
+                                </Badge>
+                              </div>
+                              <div className="text-sm text-muted-foreground mb-3">
+                                {order.items.map(item => (
+                                  <p key={item.id}>{item.quantity}x {item.name}</p>
+                                ))}
+                              </div>
+                              <div className="flex items-center justify-between">
+                                <p className="font-bold text-primary">{formatPrice(order.total)}</p>
+                                <Select
+                                  value={order.status}
+                                  onValueChange={(value) => updateOrderStatus(order.id, value as Order['status'])}
+                                >
+                                  <SelectTrigger className="w-32 h-8 text-xs">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="pending">Pendente</SelectItem>
+                                    <SelectItem value="paid">Pago</SelectItem>
+                                    <SelectItem value="credit">Fiado</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))
+                      )}
+                    </div>
+                  </TabsContent>
+
+                  {/* Produtos Tab */}
+                  <TabsContent value="produtos" className="flex-1 overflow-y-auto p-4 mt-0">
+                    {/* Add Product Button */}
+                    <Button
+                      onClick={() => setShowAddProduct(!showAddProduct)}
+                      className="w-full mb-4 gap-2 bg-primary text-primary-foreground"
+                    >
+                      {showAddProduct ? <ChevronUp className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                      {showAddProduct ? 'Fechar Formulario' : 'Adicionar Produto'}
+                    </Button>
+
+                    {/* Add Product Form */}
+                    <AnimatePresence>
+                      {showAddProduct && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                        >
+                          <Card className="mb-4 border-primary/30">
+                            <CardContent className="p-4 space-y-4">
+                              <h3 className="font-semibold text-foreground">Novo Produto</h3>
+                              
+                              {/* Image Upload */}
+                              <div>
+                                <Label className="text-sm">Foto do Produto</Label>
+                                <div className="mt-2 flex items-center gap-3">
+                                  <div 
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="relative flex h-24 w-24 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-border bg-secondary/30 hover:border-primary/50 transition-colors overflow-hidden"
+                                  >
+                                    {newProduct.imagePreview ? (
+                                      <Image
+                                        src={newProduct.imagePreview}
+                                        alt="Preview"
+                                        fill
+                                        className="object-cover"
+                                      />
+                                    ) : (
+                                      <div className="flex flex-col items-center text-muted-foreground">
+                                        <ImagePlus className="h-6 w-6 mb-1" />
+                                        <span className="text-[10px]">Adicionar</span>
+                                      </div>
+                                    )}
+                                  </div>
+                                  <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept="image/*"
+                                    capture="environment"
+                                    onChange={handleImageSelect}
+                                    className="hidden"
+                                  />
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="gap-2"
+                                  >
+                                    <Camera className="h-4 w-4" />
+                                    Tirar Foto
+                                  </Button>
                                 </div>
                               </div>
+
+                              <div className="grid grid-cols-2 gap-3">
+                                <div className="col-span-2">
+                                  <Label className="text-sm">Nome</Label>
+                                  <Input
+                                    value={newProduct.name}
+                                    onChange={(e) => setNewProduct(prev => ({ ...prev, name: e.target.value }))}
+                                    placeholder="Nome do produto"
+                                    className="mt-1.5"
+                                  />
+                                </div>
+                                <div className="col-span-2">
+                                  <Label className="text-sm">Descricao</Label>
+                                  <Input
+                                    value={newProduct.description}
+                                    onChange={(e) => setNewProduct(prev => ({ ...prev, description: e.target.value }))}
+                                    placeholder="Descricao do produto"
+                                    className="mt-1.5"
+                                  />
+                                </div>
+                                <div>
+                                  <Label className="text-sm">Preco</Label>
+                                  <Input
+                                    type="number"
+                                    value={newProduct.price}
+                                    onChange={(e) => setNewProduct(prev => ({ ...prev, price: e.target.value }))}
+                                    placeholder="0.00"
+                                    className="mt-1.5"
+                                  />
+                                </div>
+                                <div>
+                                  <Label className="text-sm">Categoria</Label>
+                                  <Select
+                                    value={newProduct.category}
+                                    onValueChange={(value) => setNewProduct(prev => ({ ...prev, category: value }))}
+                                  >
+                                    <SelectTrigger className="mt-1.5">
+                                      <SelectValue placeholder="Selecione" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {categories.map(cat => (
+                                        <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                              </div>
+                              <Button onClick={handleAddProduct} className="w-full gap-2 bg-primary">
+                                <Plus className="h-4 w-4" />
+                                Adicionar Produto
+                              </Button>
+                            </CardContent>
+                          </Card>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    {/* Products by Category */}
+                    {categories.map(category => {
+                      const categoryProducts = products.filter(p => p.category === category)
+                      if (categoryProducts.length === 0) return null
+                      return (
+                        <div key={category} className="mb-6">
+                          <h3 className="mb-3 flex items-center gap-2 font-semibold text-primary">
+                            <Tags className="h-4 w-4" />
+                            {category}
+                            <Badge variant="secondary" className="ml-auto">{categoryProducts.length}</Badge>
+                          </h3>
+                          <div className="space-y-2">
+                            {categoryProducts.map(product => (
+                              <Card key={product.id} className="border-border/50">
+                                <CardContent className="p-3">
+                                  {editingProduct?.id === product.id ? (
+                                    <div className="space-y-3">
+                                      <div className="flex items-center gap-3">
+                                        <div 
+                                          onClick={() => editFileInputRef.current?.click()}
+                                          className="relative h-16 w-16 cursor-pointer rounded-lg border border-dashed border-border overflow-hidden"
+                                        >
+                                          {editingProduct.image ? (
+                                            <Image
+                                              src={editingProduct.image}
+                                              alt={editingProduct.name}
+                                              fill
+                                              className="object-cover"
+                                            />
+                                          ) : (
+                                            <div className="flex h-full items-center justify-center">
+                                              <ImagePlus className="h-5 w-5 text-muted-foreground" />
+                                            </div>
+                                          )}
+                                        </div>
+                                        <input
+                                          ref={editFileInputRef}
+                                          type="file"
+                                          accept="image/*"
+                                          capture="environment"
+                                          onChange={handleEditImageSelect}
+                                          className="hidden"
+                                        />
+                                        <div className="flex-1 space-y-2">
+                                          <Input
+                                            value={editingProduct.name}
+                                            onChange={(e) => setEditingProduct(prev => prev ? { ...prev, name: e.target.value } : null)}
+                                            className="h-8 text-sm"
+                                          />
+                                          <Input
+                                            type="number"
+                                            value={editingProduct.price}
+                                            onChange={(e) => setEditingProduct(prev => prev ? { ...prev, price: parseFloat(e.target.value) } : null)}
+                                            className="h-8 text-sm"
+                                          />
+                                        </div>
+                                      </div>
+                                      <div className="flex gap-2">
+                                        <Button onClick={handleUpdateProduct} size="sm" className="flex-1 gap-1 bg-emerald-500 hover:bg-emerald-600">
+                                          <Check className="h-3.5 w-3.5" />
+                                          Salvar
+                                        </Button>
+                                        <Button onClick={() => setEditingProduct(null)} size="sm" variant="outline" className="flex-1">
+                                          Cancelar
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div className="flex items-center gap-3">
+                                      <div className="relative h-14 w-14 rounded-lg bg-secondary/50 overflow-hidden shrink-0">
+                                        {product.image ? (
+                                          <Image
+                                            src={product.image}
+                                            alt={product.name}
+                                            fill
+                                            className="object-cover"
+                                          />
+                                        ) : (
+                                          <div className="flex h-full items-center justify-center">
+                                            <Package className="h-6 w-6 text-muted-foreground/30" />
+                                          </div>
+                                        )}
+                                      </div>
+                                      <div className="flex-1 min-w-0">
+                                        <p className="font-medium text-foreground truncate">{product.name}</p>
+                                        <p className="text-sm font-bold text-primary">{formatPrice(product.price)}</p>
+                                      </div>
+                                      <div className="flex gap-1">
+                                        <Button
+                                          onClick={() => setEditingProduct(product)}
+                                          size="icon"
+                                          variant="ghost"
+                                          className="h-8 w-8"
+                                        >
+                                          <Edit3 className="h-4 w-4" />
+                                        </Button>
+                                        <Button
+                                          onClick={() => deleteProduct(product.id)}
+                                          size="icon"
+                                          variant="ghost"
+                                          className="h-8 w-8 text-destructive hover:text-destructive"
+                                        >
+                                          <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  )}
+                                </CardContent>
+                              </Card>
                             ))}
                           </div>
                         </div>
-                      )}
-                    </div>
+                      )
+                    })}
                   </TabsContent>
 
-                  {/* ── ABA PEDIDOS ── */}
-                  <TabsContent value="orders" className="m-0 flex-1 overflow-y-auto">
-                    <div className="p-4 md:p-6">
-                      {orders.length === 0 ? (
+                  {/* Categorias Tab */}
+                  <TabsContent value="categorias" className="flex-1 overflow-y-auto p-4 mt-0">
+                    <Button
+                      onClick={() => setShowAddCategory(!showAddCategory)}
+                      className="w-full mb-4 gap-2 bg-primary text-primary-foreground"
+                    >
+                      {showAddCategory ? <ChevronUp className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                      {showAddCategory ? 'Fechar Formulario' : 'Adicionar Categoria'}
+                    </Button>
+
+                    <AnimatePresence>
+                      {showAddCategory && (
                         <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          className="flex flex-col items-center justify-center py-20 text-center"
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
                         >
-                          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-secondary">
-                            <ShoppingBag className="h-8 w-8 text-muted-foreground" />
-                          </div>
-                          <p className="text-muted-foreground">Nenhum pedido ainda</p>
-                          <p className="mt-1 text-xs text-muted-foreground/60">Os pedidos aparecerao aqui</p>
-                        </motion.div>
-                      ) : (
-                        <div className="space-y-3">
-                          {orders.map((order, index) => (
-                            <motion.div
-                              key={order.id}
-                              initial={{ opacity: 0, y: 16 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: index * 0.04 }}
-                            >
-                              <Card className="border-border/30 bg-secondary/20">
-                                <CardHeader className="pb-2 pt-4">
-                                  <div className="flex items-start justify-between gap-3">
-                                    <div>
-                                      <CardTitle className="text-sm text-card-foreground">
-                                        Pedido #{order.id.slice(-6)}
-                                      </CardTitle>
-                                      <p className="text-xs text-muted-foreground">
-                                        {order.customer.name} · {formatDate(order.createdAt)}
-                                      </p>
-                                    </div>
-                                    <Badge className={cn("shrink-0 border text-xs font-medium", getStatusColor(order.status))}>
-                                      {getStatusLabel(order.status)}
-                                    </Badge>
-                                  </div>
-                                </CardHeader>
-                                <CardContent className="pb-4">
-                                  <div className="mb-3 space-y-1 text-xs">
-                                    {order.items.map((item) => (
-                                      <div key={item.id} className="flex justify-between text-muted-foreground">
-                                        <span>{item.quantity}x {item.name}</span>
-                                        <span>{formatPrice(item.price * item.quantity)}</span>
-                                      </div>
-                                    ))}
-                                    <div className="flex justify-between border-t border-border/30 pt-2 text-sm font-semibold text-foreground">
-                                      <span>Total</span>
-                                      <span className="text-primary">{formatPrice(order.total)}</span>
-                                    </div>
-                                  </div>
-                                  <Select
-                                    value={order.status}
-                                    onValueChange={(v) => updateOrderStatus(order.id, v as Order['status'])}
-                                  >
-                                    <SelectTrigger className="h-9 border-border/30 bg-background/50 text-xs">
-                                      <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="pending">Pendente</SelectItem>
-                                      <SelectItem value="paid">Pago</SelectItem>
-                                      <SelectItem value="credit">Fiado</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                </CardContent>
-                              </Card>
-                            </motion.div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </TabsContent>
-
-                  {/* ── ABA PRODUTOS ── */}
-                  <TabsContent value="products" className="m-0 flex-1 overflow-y-auto">
-                    <div className="space-y-5 p-4 md:p-6">
-                      {/* Formulario adicionar produto */}
-                      <Card className="border-border/30 bg-secondary/20">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="flex items-center gap-2 text-sm text-card-foreground">
-                            <Plus className="h-4 w-4 text-primary" />
-                            Adicionar Produto
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                          {/* Upload de foto */}
-                          <div>
-                            <Label className="text-sm text-foreground">Foto do Produto</Label>
-                            <input
-                              ref={fileInputRef}
-                              type="file"
-                              accept="image/*"
-                              capture="environment"
-                              onChange={handleImageSelect}
-                              className="hidden"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => fileInputRef.current?.click()}
-                              className="mt-2 flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border/50 bg-background/40 py-6 transition-colors hover:border-primary/50 hover:bg-primary/5"
-                            >
-                              {newProduct.imagePreview ? (
-                                <div className="relative">
-                                  <img
-                                    src={newProduct.imagePreview}
-                                    alt="Preview"
-                                    className="h-28 w-28 rounded-xl object-cover shadow-md"
-                                  />
-                                  <div className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                                    <Check className="h-3 w-3" />
-                                  </div>
-                                </div>
-                              ) : (
-                                <>
-                                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary">
-                                    <Camera className="h-6 w-6 text-muted-foreground" />
-                                  </div>
-                                  <div className="text-center">
-                                    <p className="text-sm font-medium text-foreground">Enviar foto</p>
-                                    <p className="text-xs text-muted-foreground">Toque para selecionar da galeria ou tirar foto</p>
-                                  </div>
-                                </>
-                              )}
-                            </button>
-                            {newProduct.imagePreview && (
-                              <button
-                                type="button"
-                                onClick={() => { setNewProduct(p => ({ ...p, imagePreview: '' })); if (fileInputRef.current) fileInputRef.current.value = '' }}
-                                className="mt-1.5 text-xs text-muted-foreground underline underline-offset-2 hover:text-destructive"
-                              >
-                                Remover foto
-                              </button>
-                            )}
-                          </div>
-
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <div>
-                              <Label className="text-sm text-foreground">Nome *</Label>
-                              <Input
-                                value={newProduct.name}
-                                onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
-                                placeholder="Nome do produto"
-                                className="mt-1.5 border-border/30 bg-background/50"
-                              />
-                            </div>
-                            <div>
-                              <Label className="text-sm text-foreground">Preco *</Label>
-                              <Input
-                                type="number"
-                                value={newProduct.price}
-                                onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })}
-                                placeholder="0,00"
-                                className="mt-1.5 border-border/30 bg-background/50"
-                              />
-                            </div>
-                          </div>
-                          <div>
-                            <Label className="text-sm text-foreground">Descricao</Label>
-                            <Input
-                              value={newProduct.description}
-                              onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })}
-                              placeholder="Descricao opcional"
-                              className="mt-1.5 border-border/30 bg-background/50"
-                            />
-                          </div>
-                          <div>
-                            <Label className="text-sm text-foreground">Categoria *</Label>
-                            <Select
-                              value={newProduct.category}
-                              onValueChange={(v) => setNewProduct({ ...newProduct, category: v })}
-                            >
-                              <SelectTrigger className="mt-1.5 border-border/30 bg-background/50">
-                                <SelectValue placeholder="Selecione uma categoria" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {categories.map((cat) => (
-                                  <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          <Button
-                            onClick={handleAddProduct}
-                            disabled={!newProduct.name || !newProduct.price || !newProduct.category}
-                            className="w-full gap-2 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
-                          >
-                            <Plus className="h-4 w-4" />
-                            Adicionar Produto
-                          </Button>
-                        </CardContent>
-                      </Card>
-
-                      {/* Lista de produtos */}
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {products.map((product, index) => (
-                          <motion.div
-                            key={product.id}
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: index * 0.03 }}
-                          >
-                            <Card className="border-border/30 bg-secondary/20 transition-all hover:border-primary/30">
-                              <CardContent className="p-3">
-                                {editingProduct?.id === product.id ? (
-                                  <div className="space-y-3">
-                                    {/* Troca de foto ao editar */}
-                                    <input
-                                      ref={editFileInputRef}
-                                      type="file"
-                                      accept="image/*"
-                                      capture="environment"
-                                      onChange={handleEditImageSelect}
-                                      className="hidden"
-                                    />
-                                    <button
-                                      type="button"
-                                      onClick={() => editFileInputRef.current?.click()}
-                                      className="flex w-full items-center gap-3 rounded-lg border border-dashed border-border/40 bg-background/40 p-2 text-left transition hover:border-primary/40"
-                                    >
-                                      {editingProduct.image && !editingProduct.image.includes('default') ? (
-                                        <img src={editingProduct.image} alt="" className="h-12 w-12 rounded-lg object-cover" />
-                                      ) : (
-                                        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-secondary">
-                                          <ImagePlus className="h-5 w-5 text-muted-foreground" />
-                                        </div>
-                                      )}
-                                      <span className="text-xs text-muted-foreground">Trocar foto</span>
-                                    </button>
-                                    <Input
-                                      value={editingProduct.name}
-                                      onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
-                                      className="border-border/30 bg-background/50"
-                                      placeholder="Nome"
-                                    />
-                                    <Input
-                                      type="number"
-                                      value={editingProduct.price}
-                                      onChange={(e) => setEditingProduct({ ...editingProduct, price: parseFloat(e.target.value) })}
-                                      className="border-border/30 bg-background/50"
-                                      placeholder="Preco"
-                                    />
-                                    <div className="flex gap-2">
-                                      <Button size="sm" onClick={handleUpdateProduct} className="flex-1 bg-primary text-primary-foreground">
-                                        <Check className="mr-1.5 h-3.5 w-3.5" /> Salvar
-                                      </Button>
-                                      <Button size="sm" variant="outline" onClick={() => setEditingProduct(null)} className="border-border/30">
-                                        <X className="h-3.5 w-3.5" />
-                                      </Button>
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <div className="flex items-start gap-3">
-                                    {/* Miniatura da foto */}
-                                    <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-secondary">
-                                      {product.image && !product.image.includes('default') ? (
-                                        <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
-                                      ) : (
-                                        <Package className="h-6 w-6 text-primary/40" />
-                                      )}
-                                    </div>
-                                    <div className="min-w-0 flex-1">
-                                      <h4 className="truncate text-sm font-medium text-card-foreground">{product.name}</h4>
-                                      <Badge variant="outline" className="mt-0.5 border-border/30 text-[10px]">
-                                        {product.category}
-                                      </Badge>
-                                      <p className="mt-1 text-sm font-bold text-primary">{formatPrice(product.price)}</p>
-                                    </div>
-                                    <div className="flex shrink-0 flex-col gap-1">
-                                      <Button
-                                        size="icon"
-                                        variant="ghost"
-                                        className="h-7 w-7 text-muted-foreground hover:text-foreground"
-                                        onClick={() => setEditingProduct(product)}
-                                      >
-                                        <Edit3 className="h-3.5 w-3.5" />
-                                      </Button>
-                                      <Button
-                                        size="icon"
-                                        variant="ghost"
-                                        className="h-7 w-7 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                                        onClick={() => deleteProduct(product.id)}
-                                      >
-                                        <Trash2 className="h-3.5 w-3.5" />
-                                      </Button>
-                                    </div>
-                                  </div>
-                                )}
-                              </CardContent>
-                            </Card>
-                          </motion.div>
-                        ))}
-                      </div>
-                    </div>
-                  </TabsContent>
-
-                  {/* ── ABA CATEGORIAS ── */}
-                  <TabsContent value="categories" className="m-0 flex-1 overflow-y-auto">
-                    <div className="space-y-5 p-4 md:p-6">
-                      <Card className="border-border/30 bg-secondary/20">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="flex items-center gap-2 text-sm text-card-foreground">
-                            <Plus className="h-4 w-4 text-primary" />
-                            Nova Categoria
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="flex gap-3">
-                            <Input
-                              value={newCategory}
-                              onChange={(e) => setNewCategory(e.target.value)}
-                              onKeyDown={(e) => e.key === 'Enter' && handleAddCategory()}
-                              placeholder="Nome da categoria"
-                              className="border-border/30 bg-background/50"
-                            />
-                            <Button onClick={handleAddCategory} className="shrink-0 gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
-                              <Plus className="h-4 w-4" />
-                              Adicionar
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {categories.map((category, index) => (
-                          <motion.div
-                            key={category}
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: index * 0.05 }}
-                          >
-                            <Card className="border-border/30 bg-secondary/20 transition-all hover:border-primary/30">
-                              <CardContent className="flex items-center justify-between p-4">
-                                <div className="flex items-center gap-3">
-                                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10">
-                                    <Tags className="h-4 w-4 text-primary" />
-                                  </div>
-                                  <span className="font-medium text-card-foreground">{category}</span>
-                                </div>
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className="h-8 w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                                  onClick={() => deleteCategory(category)}
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
+                          <Card className="mb-4 border-primary/30">
+                            <CardContent className="p-4 space-y-4">
+                              <h3 className="font-semibold text-foreground">Nova Categoria</h3>
+                              <div className="flex gap-2">
+                                <Input
+                                  value={newCategory}
+                                  onChange={(e) => setNewCategory(e.target.value)}
+                                  placeholder="Nome da categoria"
+                                  onKeyDown={(e) => e.key === 'Enter' && handleAddCategory()}
+                                />
+                                <Button onClick={handleAddCategory} className="gap-2 bg-primary shrink-0">
+                                  <Plus className="h-4 w-4" />
                                 </Button>
-                              </CardContent>
-                            </Card>
-                          </motion.div>
-                        ))}
-                      </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <div className="space-y-2">
+                      {categories.map(category => {
+                        const count = products.filter(p => p.category === category).length
+                        return (
+                          <Card key={category} className="border-border/50">
+                            <CardContent className="flex items-center justify-between p-4">
+                              <div className="flex items-center gap-3">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                                  <Tags className="h-5 w-5 text-primary" />
+                                </div>
+                                <div>
+                                  <p className="font-medium text-foreground">{category}</p>
+                                  <p className="text-xs text-muted-foreground">{count} produtos</p>
+                                </div>
+                              </div>
+                              <Button
+                                onClick={() => deleteCategory(category)}
+                                size="icon"
+                                variant="ghost"
+                                className="text-destructive hover:text-destructive"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </CardContent>
+                          </Card>
+                        )
+                      })}
                     </div>
                   </TabsContent>
 
-                  {/* ── ABA CLIENTES ── */}
-                  <TabsContent value="customers" className="m-0 flex-1 overflow-y-auto">
-                    <div className="p-4 md:p-6">
-                      {customers.length === 0 ? (
+                  {/* Clientes Tab */}
+                  <TabsContent value="clientes" className="flex-1 overflow-y-auto p-4 mt-0">
+                    <Button
+                      onClick={() => setShowAddCustomer(!showAddCustomer)}
+                      className="w-full mb-4 gap-2 bg-primary text-primary-foreground"
+                    >
+                      {showAddCustomer ? <ChevronUp className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                      {showAddCustomer ? 'Fechar Formulario' : 'Adicionar Cliente'}
+                    </Button>
+
+                    <AnimatePresence>
+                      {showAddCustomer && (
                         <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          className="flex flex-col items-center justify-center py-20 text-center"
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
                         >
-                          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-secondary">
-                            <Users className="h-8 w-8 text-muted-foreground" />
-                          </div>
-                          <p className="text-muted-foreground">Nenhum cliente ainda</p>
-                          <p className="mt-1 text-xs text-muted-foreground/60">Os clientes aparecerao aqui</p>
+                          <Card className="mb-4 border-primary/30">
+                            <CardContent className="p-4 space-y-4">
+                              <h3 className="font-semibold text-foreground">Novo Cliente</h3>
+                              <div className="space-y-3">
+                                <div>
+                                  <Label className="text-sm">Nome</Label>
+                                  <div className="relative mt-1.5">
+                                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                    <Input
+                                      value={newCustomer.name}
+                                      onChange={(e) => setNewCustomer(prev => ({ ...prev, name: e.target.value }))}
+                                      placeholder="Nome do cliente"
+                                      className="pl-10"
+                                    />
+                                  </div>
+                                </div>
+                                <div>
+                                  <Label className="text-sm">Telefone</Label>
+                                  <div className="relative mt-1.5">
+                                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                    <Input
+                                      value={newCustomer.phone}
+                                      onChange={(e) => setNewCustomer(prev => ({ ...prev, phone: e.target.value }))}
+                                      placeholder="(00) 00000-0000"
+                                      className="pl-10"
+                                    />
+                                  </div>
+                                </div>
+                                <Button onClick={handleAddCustomer} className="w-full gap-2 bg-primary">
+                                  <Plus className="h-4 w-4" />
+                                  Adicionar Cliente
+                                </Button>
+                              </div>
+                            </CardContent>
+                          </Card>
                         </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <div className="space-y-2">
+                      {customers.length === 0 ? (
+                        <Card className="border-dashed">
+                          <CardContent className="flex flex-col items-center justify-center py-12">
+                            <Users className="mb-3 h-12 w-12 text-muted-foreground/30" />
+                            <p className="text-muted-foreground">Nenhum cliente cadastrado</p>
+                          </CardContent>
+                        </Card>
                       ) : (
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          {customers.map((customer, index) => (
-                            <motion.div
-                              key={customer.id}
-                              initial={{ opacity: 0, y: 16 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: index * 0.05 }}
-                            >
-                              <Card className="border-border/30 bg-secondary/20 transition-all hover:border-primary/30">
-                                <CardContent className="flex items-center gap-3 p-4">
-                                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-bold text-primary">
-                                    {customer.name.charAt(0).toUpperCase()}
-                                  </div>
-                                  <div className="min-w-0 flex-1">
-                                    <h4 className="truncate font-medium text-card-foreground">{customer.name}</h4>
-                                    <p className="truncate text-xs text-muted-foreground">{customer.phone}</p>
-                                    {customer.address && (
-                                      <p className="mt-0.5 truncate text-xs text-muted-foreground/60">{customer.address}</p>
-                                    )}
-                                  </div>
-                                </CardContent>
-                              </Card>
-                            </motion.div>
-                          ))}
-                        </div>
+                        customers.map(customer => (
+                          <Card key={customer.id} className="border-border/50">
+                            <CardContent className="flex items-center gap-3 p-4">
+                              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                                <User className="h-5 w-5 text-primary" />
+                              </div>
+                              <div>
+                                <p className="font-medium text-foreground">{customer.name}</p>
+                                <p className="text-sm text-muted-foreground">{customer.phone}</p>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))
                       )}
                     </div>
                   </TabsContent>
