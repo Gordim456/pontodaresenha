@@ -418,7 +418,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                             >
                               {changeStatus === 'exact' && <><CheckCircle className="h-4 w-4" /> Sem troco</>}
                               {changeStatus === 'change' && <><AlertCircle className="h-4 w-4" /> Troco: {formatPrice(cashAmountNum - cartTotal)}</>}
-                              {changeStatus === 'insufficient' && <><XCircle className="h-4 w-4" /> Valor insuficiente</>}
+                              {changeStatus === 'insufficient' && <><XCircle className="h-4 w-4" /> Faltam {formatPrice(cartTotal - cashAmountNum)}</>}
                             </motion.div>
                           )}
                         </AnimatePresence>
