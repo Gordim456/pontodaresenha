@@ -30,7 +30,7 @@ export function ProductGrid({ selectedCategory }: ProductGridProps) {
         </motion.div>
         <motion.div
           layout
-          className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4"
+          className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
         >
           <AnimatePresence mode="popLayout">
             {filteredProducts.map((product, index) => (
@@ -80,7 +80,7 @@ export function ProductGrid({ selectedCategory }: ProductGridProps) {
             {/* Products Grid */}
             <motion.div
               layout
-              className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4"
+              className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
             >
               {categoryProducts.map((product, index) => (
                 <motion.div

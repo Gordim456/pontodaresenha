@@ -28,7 +28,7 @@ export function Header({ onCartClick, onLogoDoubleClick }: HeaderProps) {
       transition={{ duration: 0.5, ease: "easeOut" }}
       className="sticky top-0 z-40 border-b border-border/50 bg-background/95 backdrop-blur-xl"
     >
-      <div className="mx-auto flex h-16 lg:h-20 max-w-7xl items-center justify-between px-4 lg:px-8">
+      <div className="mx-auto flex h-16 lg:h-20 max-w-[1600px] items-center justify-between px-4 lg:px-8">
         {/* Left side - Mobile: icons / Desktop: logo + name */}
         <div className="flex items-center gap-3 lg:gap-6">
           {/* Mobile icons */}

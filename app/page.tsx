@@ -49,7 +49,7 @@ function CatalogContent() {
           onLogoDoubleClick={handleAdminOpen}
         />
         
-        <main className="mx-auto max-w-7xl px-4 py-6 lg:px-8 lg:py-10">
+        <main className="mx-auto max-w-[1600px] px-4 py-6 lg:px-8 lg:py-10">
           {/* Hero section - Desktop only */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
@@ -81,7 +81,7 @@ function CatalogContent() {
             <div className="absolute right-1/4 bottom-0 h-32 w-32 lg:h-64 lg:w-64 rounded-full bg-amber-500/5 blur-3xl" />
           </div>
 
-          <div className="relative mx-auto max-w-7xl px-4 lg:px-8">
+          <div className="relative mx-auto max-w-[1600px] px-4 lg:px-8">
             {/* Desktop: 3 column layout */}
             <div className="hidden lg:grid lg:grid-cols-3 lg:gap-12 lg:mb-12">
               {/* Brand */}
