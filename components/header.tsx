@@ -1,9 +1,10 @@
 "use client"
 
 import { motion } from 'framer-motion'
-import { Wine, ShoppingCart, MapPin } from 'lucide-react'
+import { ShoppingCart, MapPin, Phone, Instagram } from 'lucide-react'
 import { useStore } from '@/lib/store'
 import { Badge } from '@/components/ui/badge'
+import Image from 'next/image'
 
 interface HeaderProps {
   onCartClick: () => void
@@ -21,42 +22,65 @@ export function Header({ onCartClick, onLogoDoubleClick }: HeaderProps) {
       className="sticky top-0 z-40 border-b border-border/50 bg-background/80 backdrop-blur-xl"
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
+        {/* Left icons */}
+        <div className="flex items-center gap-2">
+          <motion.a
+            href="tel:+5500000000000"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+          >
+            <Phone className="h-4 w-4" />
+          </motion.a>
+          <motion.a
+            href="https://instagram.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+          >
+            <Instagram className="h-4 w-4" />
+          </motion.a>
+        </div>
+
+        {/* Center logo */}
         <motion.div
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
           onDoubleClick={onLogoDoubleClick}
-          className="flex cursor-pointer items-center gap-3"
+          className="absolute left-1/2 -translate-x-1/2 flex cursor-pointer flex-col items-center"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-            <Wine className="h-5 w-5 text-primary" />
-          </div>
-          <div>
-            <h1 className="font-serif text-xl font-bold text-foreground">
-              Premium Drinks
-            </h1>
-            <p className="text-xs text-muted-foreground">Adega Premium</p>
-          </div>
+          <Image
+              src="/logo.png"
+              alt="Ponto da Resenha"
+              width={48}
+              height={48}
+              className="h-12 w-12 rounded-full border-2 border-primary shadow-lg shadow-primary/20 object-cover"
+              priority
+            />
         </motion.div>
 
-        <div className="flex items-center gap-4">
+        {/* Right icons */}
+        <div className="flex items-center gap-2">
           <motion.a
             href="https://maps.google.com"
             target="_blank"
             rel="noopener noreferrer"
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-foreground transition-colors hover:bg-secondary/80"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
           >
-            <MapPin className="h-5 w-5" />
+            <MapPin className="h-4 w-4" />
           </motion.a>
 
           <motion.button
             onClick={onCartClick}
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground"
           >
-            <ShoppingCart className="h-5 w-5" />
+            <ShoppingCart className="h-4 w-4" />
             {cartCount > 0 && (
               <motion.div
                 initial={{ scale: 0 }}
