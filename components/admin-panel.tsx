@@ -187,43 +187,75 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
           >
             {!isAuthenticated ? (
               // Login Screen
-              <div className="flex flex-1 flex-col items-center justify-center p-6">
+              <div className="relative flex flex-1 flex-col items-center justify-center p-6 overflow-hidden">
+                {/* Background decorations */}
+                <div className="absolute inset-0 overflow-hidden">
+                  <motion.div
+                    className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl"
+                    animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                  <motion.div
+                    className="absolute -bottom-20 -right-20 h-64 w-64 rounded-full bg-amber-500/10 blur-3xl"
+                    animate={{ scale: [1.2, 1, 1.2], opacity: [0.2, 0.4, 0.2] }}
+                    transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                </div>
+
                 <motion.div
                   initial={{ scale: 0.8, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  transition={{ delay: 0.1 }}
-                  className="w-full max-w-sm"
+                  transition={{ delay: 0.1, type: "spring", damping: 20 }}
+                  className="relative z-10 w-full max-w-md"
                 >
-                  {/* Logo */}
-                  <div className="mb-8 flex flex-col items-center">
-                    <Image
-                      src="/logo.png"
-                      alt="Ponto da Resenha"
-                      width={80}
-                      height={80}
-                      className="mb-4 h-20 w-20 rounded-full border-2 border-primary shadow-lg shadow-primary/20 object-cover"
-                    />
-                    <h1 className="font-serif text-2xl font-bold text-foreground">
+                  {/* Logo with glow */}
+                  <div className="mb-10 flex flex-col items-center">
+                    <motion.div
+                      animate={{ y: [0, -8, 0] }}
+                      transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                      className="relative mb-6"
+                    >
+                      <div className="absolute -inset-3 rounded-full bg-primary/30 blur-xl" />
+                      <Image
+                        src="/logo.png"
+                        alt="Ponto da Resenha"
+                        width={100}
+                        height={100}
+                        className="relative h-24 w-24 rounded-full border-3 border-primary shadow-2xl shadow-primary/30 object-cover"
+                      />
+                    </motion.div>
+                    <h1 className="font-serif text-3xl font-bold text-foreground">
                       Painel Admin
                     </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Ponto da Resenha
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      Ponto da Resenha - Petiscaria
                     </p>
                   </div>
 
-                  {/* Login Form */}
-                  <Card className="border-border/50 bg-secondary/30">
-                    <CardContent className="p-6">
-                      <div className="mb-6 flex justify-center">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-                          <Lock className="h-7 w-7 text-primary" />
-                        </div>
+                  {/* Login Form Card */}
+                  <Card className="border-border/30 bg-card/80 backdrop-blur-xl shadow-2xl">
+                    <CardContent className="p-8">
+                      {/* Lock icon with animated ring */}
+                      <div className="mb-8 flex justify-center">
+                        <motion.div
+                          className="relative"
+                          animate={{ scale: [1, 1.05, 1] }}
+                          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                        >
+                          <div className="absolute -inset-2 rounded-full bg-primary/20 blur-md" />
+                          <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-primary/20 to-amber-500/20 ring-2 ring-primary/30">
+                            <Lock className="h-8 w-8 text-primary" />
+                          </div>
+                        </motion.div>
                       </div>
                       
-                      <div className="space-y-4">
+                      <div className="space-y-5">
                         <div>
-                          <Label className="text-sm text-foreground">Senha de Acesso</Label>
-                          <div className="relative mt-1.5">
+                          <Label className="text-sm font-medium text-foreground">Senha de Acesso</Label>
+                          <div className="relative mt-2">
+                            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                              <Lock className="h-4 w-4" />
+                            </div>
                             <Input
                               type={showPassword ? "text" : "password"}
                               value={password}
@@ -233,49 +265,53 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                               }}
                               onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
                               placeholder="Digite a senha"
-                              className="bg-background/50 border-border pr-10"
+                              className="h-12 bg-secondary/50 border-border/50 pl-10 pr-12 text-base placeholder:text-muted-foreground/50 focus:border-primary focus:ring-primary/20"
                             />
                             <button
                               type="button"
                               onClick={() => setShowPassword(!showPassword)}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                             >
-                              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                              {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                             </button>
                           </div>
                         </div>
 
                         <AnimatePresence>
                           {error && (
-                            <motion.p
-                              initial={{ opacity: 0, y: -10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0 }}
-                              className="text-sm text-destructive"
+                            <motion.div
+                              initial={{ opacity: 0, y: -10, height: 0 }}
+                              animate={{ opacity: 1, y: 0, height: "auto" }}
+                              exit={{ opacity: 0, height: 0 }}
+                              className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive"
                             >
+                              <AlertCircle className="h-4 w-4 shrink-0" />
                               {error}
-                            </motion.p>
+                            </motion.div>
                           )}
                         </AnimatePresence>
 
                         <Button
                           onClick={handleLogin}
                           disabled={isLoading || !password}
-                          className="w-full gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
+                          className="h-12 w-full gap-2 bg-gradient-to-r from-primary to-amber-500 text-primary-foreground text-base font-semibold shadow-lg shadow-primary/25 transition-all hover:shadow-xl hover:shadow-primary/30 hover:brightness-110 disabled:opacity-50"
                         >
                           {isLoading ? (
                             <motion.div
                               animate={{ rotate: 360 }}
                               transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                              className="h-4 w-4 rounded-full border-2 border-primary-foreground border-t-transparent"
+                              className="h-5 w-5 rounded-full border-2 border-primary-foreground border-t-transparent"
                             />
                           ) : (
                             <>
-                              <Lock className="h-4 w-4" />
-                              Entrar
+                              Acessar Painel
                             </>
                           )}
                         </Button>
+
+                        <p className="pt-2 text-center text-xs text-muted-foreground/70">
+                          Area restrita para administradores
+                        </p>
                       </div>
                     </CardContent>
                   </Card>
