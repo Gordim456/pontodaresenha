@@ -142,6 +142,70 @@ const initialProducts: Product[] = [
     image: '/products/aperol-kit.jpg',
     category: 'Drinks'
   },
+  {
+    id: '9',
+    name: 'Combo Resenha',
+    description: '2 Vodkas + 4 Energeticos + Gelo',
+    price: 149.90,
+    image: '/products/combo-festa.jpg',
+    category: 'Combos'
+  },
+  {
+    id: '10',
+    name: 'Whisky Chivas 12',
+    description: 'Chivas Regal 12 Anos 750ml',
+    price: 189.90,
+    image: '/products/whisky-black.jpg',
+    category: 'Whisky'
+  },
+  {
+    id: '11',
+    name: 'Vodka Grey Goose',
+    description: 'Grey Goose Original 750ml',
+    price: 169.90,
+    image: '/products/vodka-absolut.jpg',
+    category: 'Vodka'
+  },
+  {
+    id: '12',
+    name: 'Gin Bombay',
+    description: 'Bombay Sapphire 750ml',
+    price: 129.90,
+    image: '/products/gin-tanqueray.jpg',
+    category: 'Drinks'
+  },
+  {
+    id: '13',
+    name: 'Combo VIP',
+    description: 'Whisky Black + 6 Energeticos + Gelo Premium',
+    price: 279.90,
+    image: '/products/combo-premium.jpg',
+    category: 'Combos'
+  },
+  {
+    id: '14',
+    name: 'Vodka Ciroc',
+    description: 'Ciroc Original 750ml',
+    price: 149.90,
+    image: '/products/vodka-smirnoff.jpg',
+    category: 'Vodka'
+  },
+  {
+    id: '15',
+    name: 'Whisky Jack Daniels',
+    description: 'Jack Daniels Old No.7 1L',
+    price: 179.90,
+    image: '/products/whisky-red.jpg',
+    category: 'Whisky'
+  },
+  {
+    id: '16',
+    name: 'Negroni Kit',
+    description: 'Gin + Campari + Vermute + Gelo',
+    price: 159.90,
+    image: '/products/aperol-kit.jpg',
+    category: 'Drinks'
+  },
 ]
 
 const initialCategories = ['Combos', 'Whisky', 'Vodka', 'Drinks']

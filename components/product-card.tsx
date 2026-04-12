@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from 'framer-motion'
-import { Plus, Wine } from 'lucide-react'
+import { Plus, Wine, ShoppingBag } from 'lucide-react'
 import Image from 'next/image'
 import { Product, useStore } from '@/lib/store'
 import { Button } from '@/components/ui/button'
@@ -23,62 +23,67 @@ export function ProductCard({ product }: ProductCardProps) {
   const hasImage = Boolean(product.image && product.image.length > 0)
 
   return (
-    <div className="group relative h-full">
-      <div className="relative h-full overflow-hidden rounded-xl bg-card border border-border/40 transition-all duration-300 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/10 flex flex-col">
+    <motion.div 
+      className="group relative"
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.2 }}
+    >
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-card to-card/80 border border-border/30 transition-all duration-300 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10">
         
-        {/* Image */}
-        <div className="relative aspect-square overflow-hidden bg-secondary/30">
+        {/* Image container */}
+        <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-secondary/50 to-secondary/20">
           {hasImage ? (
             <Image
               src={product.image}
               alt={product.name}
               fill
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              className="object-cover transition-transform duration-700 group-hover:scale-110"
             />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <Wine className="h-12 w-12 lg:h-16 lg:w-16 text-primary/30" />
+              <Wine className="h-16 w-16 text-primary/20" />
             </div>
           )}
           
-          {/* Category badge */}
-          <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-medium text-white uppercase tracking-wide">
-            {product.category}
-          </span>
-
-          {/* Quick add - desktop hover */}
-          <button
+          {/* Overlay gradient */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          
+          {/* Quick add button - appears on hover */}
+          <motion.button
             onClick={() => addToCart(product)}
-            className="absolute right-2 top-2 h-8 w-8 rounded-full bg-primary text-primary-foreground opacity-0 group-hover:opacity-100 transition-all duration-200 flex items-center justify-center hover:scale-110 shadow-lg"
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileHover={{ scale: 1.1 }}
+            className="absolute bottom-3 right-3 h-10 w-10 lg:h-11 lg:w-11 rounded-full bg-primary text-primary-foreground opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center shadow-lg shadow-primary/30"
           >
-            <Plus className="h-4 w-4" />
-          </button>
+            <Plus className="h-5 w-5" />
+          </motion.button>
         </div>
         
         {/* Content */}
-        <div className="flex flex-1 flex-col p-3 lg:p-4">
-          <h3 className="font-semibold text-sm lg:text-base text-foreground line-clamp-1 mb-1">
+        <div className="p-3 lg:p-4">
+          <h3 className="font-semibold text-sm lg:text-base text-foreground line-clamp-1 mb-0.5 group-hover:text-primary transition-colors">
             {product.name}
           </h3>
-          <p className="text-[11px] lg:text-xs text-muted-foreground line-clamp-2 mb-3 flex-1">
+          <p className="text-[10px] lg:text-xs text-muted-foreground line-clamp-1 mb-2">
             {product.description}
           </p>
           
-          <div className="flex items-center justify-between gap-2 mt-auto">
-            <span className="text-base lg:text-lg font-bold text-primary">
+          <div className="flex items-center justify-between">
+            <span className="text-lg lg:text-xl font-bold text-primary">
               {formatPrice(product.price)}
             </span>
             <Button
               onClick={() => addToCart(product)}
               size="sm"
-              className="h-8 px-3 text-xs rounded-full bg-primary text-primary-foreground hover:bg-primary/90 lg:hidden"
+              className="h-8 gap-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-200 text-xs font-semibold border border-primary/20 hover:border-primary"
             >
-              <Plus className="h-3.5 w-3.5 mr-1" />
-              Add
+              <ShoppingBag className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Adicionar</span>
+              <span className="sm:hidden">Add</span>
             </Button>
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   )
 }

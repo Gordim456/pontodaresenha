@@ -22,33 +22,51 @@ export function CategoryFilter({ selectedCategory, onSelectCategory }: CategoryF
   ]
 
   return (
-    <div className="sticky top-16 lg:top-20 z-40 -mx-4 px-4 lg:-mx-8 lg:px-8 py-4 bg-background/95 backdrop-blur-md border-b border-border/50">
+    <div className="sticky top-16 lg:top-20 z-40 -mx-4 px-4 lg:-mx-8 lg:px-8 py-5 lg:py-6 bg-background/95 backdrop-blur-md">
+      {/* Decorative lines */}
+      <div className="absolute left-0 right-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+      <div className="absolute left-0 right-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+      
       <div className="flex justify-center">
-        <div className="inline-flex gap-2 p-1.5 rounded-full bg-secondary/50 border border-border/50">
+        <div className="flex flex-wrap justify-center gap-3 lg:gap-4">
           {allCategories.map((category) => {
             const isSelected = selectedCategory === category.name
             
             return (
-              <button
+              <motion.button
                 key={category.label}
                 onClick={() => onSelectCategory(category.name)}
-                className={cn(
-                  "relative flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-all duration-200",
-                  isSelected
-                    ? "bg-primary text-primary-foreground shadow-md"
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                )}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="relative"
               >
-                <span>{category.label}</span>
-                <span className={cn(
-                  "flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold",
-                  isSelected 
-                    ? "bg-primary-foreground/20 text-primary-foreground" 
-                    : "bg-muted text-muted-foreground"
+                {/* Glow effect for selected */}
+                {isSelected && (
+                  <motion.div
+                    layoutId="categoryGlow"
+                    className="absolute -inset-1 bg-primary/30 blur-lg rounded-full"
+                    animate={{ opacity: [0.5, 0.8, 0.5] }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                )}
+                
+                <div className={cn(
+                  "relative flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 lg:px-6 lg:py-3 text-sm lg:text-base font-semibold transition-all duration-300 border-2",
+                  isSelected
+                    ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/30"
+                    : "bg-card/50 text-foreground border-border/50 hover:border-primary/50 hover:bg-card"
                 )}>
-                  {category.count}
-                </span>
-              </button>
+                  <span className="tracking-wide">{category.label}</span>
+                  <span className={cn(
+                    "flex h-5 min-w-5 lg:h-6 lg:min-w-6 items-center justify-center rounded-full px-1.5 text-[10px] lg:text-xs font-bold",
+                    isSelected 
+                      ? "bg-primary-foreground/20 text-primary-foreground" 
+                      : "bg-primary/10 text-primary"
+                  )}>
+                    {category.count}
+                  </span>
+                </div>
+              </motion.button>
             )
           })}
         </div>
