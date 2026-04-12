@@ -11,26 +11,38 @@ interface ProductGridProps {
 export function ProductGrid({ selectedCategory }: ProductGridProps) {
   const { products, categories } = useStore()
 
+  // Category section header component
+  const CategoryHeader = ({ title }: { title: string }) => (
+    <div className="relative flex items-center justify-center py-8">
+      {/* Left line */}
+      <div className="flex-1 h-px bg-gradient-to-r from-transparent via-primary/30 to-primary/50" />
+      
+      {/* Title */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true }}
+        className="px-6 sm:px-10"
+      >
+        <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground uppercase tracking-[0.15em]">
+          {title}
+        </h2>
+      </motion.div>
+      
+      {/* Right line */}
+      <div className="flex-1 h-px bg-gradient-to-l from-transparent via-primary/30 to-primary/50" />
+    </div>
+  )
+
   // If a category is selected, show only that category
   if (selectedCategory) {
     const filteredProducts = products.filter(p => p.category === selectedCategory)
     return (
       <div>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
-        >
-          <div className="relative mb-4 flex items-center justify-center">
-            <div className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-            <h2 className="relative bg-background px-4 font-serif text-xl font-bold text-primary sm:text-2xl">
-              {selectedCategory}
-            </h2>
-          </div>
-        </motion.div>
+        <CategoryHeader title={selectedCategory} />
         <motion.div
           layout
-          className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
+          className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
         >
           <AnimatePresence mode="popLayout">
             {filteredProducts.map((product, index) => (
@@ -53,48 +65,38 @@ export function ProductGrid({ selectedCategory }: ProductGridProps) {
 
   // Show all products grouped by category
   return (
-    <div className="space-y-10">
+    <div className="space-y-4">
       {categories.map((category, catIndex) => {
         const categoryProducts = products.filter(p => p.category === category)
         if (categoryProducts.length === 0) return null
 
         return (
-          <motion.div
+          <motion.section
             key={category}
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, margin: "-100px" }}
             transition={{ delay: catIndex * 0.1 }}
           >
-            {/* Category Header */}
-            <div className="relative mb-6 flex items-center justify-center">
-              <div className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-              <motion.h2 
-                className="relative bg-background px-6 font-serif text-xl font-bold uppercase tracking-wider text-primary sm:text-2xl"
-                whileInView={{ scale: [0.9, 1] }}
-                viewport={{ once: true }}
-              >
-                {category}
-              </motion.h2>
-            </div>
+            <CategoryHeader title={category} />
 
             {/* Products Grid */}
             <motion.div
-              layout
-              className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
+              className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
             >
               {categoryProducts.map((product, index) => (
                 <motion.div
                   key={product.id}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-50px" }}
-                  transition={{ delay: index * 0.05 }}
+                  transition={{ delay: index * 0.08, duration: 0.5 }}
                 >
                   <ProductCard product={product} index={index} />
                 </motion.div>
               ))}
             </motion.div>
-          </motion.div>
+          </motion.section>
         )
       })}
     </div>

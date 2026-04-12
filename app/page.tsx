@@ -49,21 +49,7 @@ function CatalogContent() {
           onLogoDoubleClick={handleAdminOpen}
         />
         
-        <main className="mx-auto max-w-[1600px] px-4 py-6 lg:px-8 lg:py-10">
-          {/* Hero section - Desktop only */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="hidden lg:block mb-12 text-center"
-          >
-            <h1 className="font-serif text-4xl font-bold text-foreground mb-3">
-              Catalogo de Bebidas
-            </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Escolha suas bebidas favoritas e receba no conforto da sua casa ou retire na loja
-            </p>
-          </motion.div>
-
+        <main className="mx-auto max-w-[1600px] px-4 pt-6 pb-10 lg:px-8 lg:pt-10 lg:pb-16">
           <CategoryFilter 
             selectedCategory={selectedCategory} 
             onSelectCategory={setSelectedCategory} 

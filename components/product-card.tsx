@@ -1,11 +1,10 @@
 "use client"
 
 import { motion } from 'framer-motion'
-import { Plus, Wine } from 'lucide-react'
+import { Plus, Wine, ShoppingBag } from 'lucide-react'
 import Image from 'next/image'
 import { Product, useStore } from '@/lib/store'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 
 interface ProductCardProps {
   product: Product
@@ -26,76 +25,94 @@ export function ProductCard({ product, index }: ProductCardProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ 
-        duration: 0.4, 
-        delay: index * 0.05,
-        ease: "easeOut"
-      }}
-      whileHover={{ y: -8 }}
-      className="h-full"
+      transition={{ duration: 0.5, delay: index * 0.05 }}
+      className="group relative"
     >
-      <Card className="group h-full overflow-hidden border-border/50 bg-card transition-all duration-300 hover:border-primary/40 hover:shadow-2xl hover:shadow-primary/10">
-        {/* Image container */}
-        <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-secondary/80 to-secondary/30">
+      {/* Card Container */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-card to-card/80 border border-border/30 transition-all duration-500 hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/20">
+        
+        {/* Image Area */}
+        <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-br from-secondary/50 via-secondary/30 to-background">
           {hasImage ? (
-            <Image
-              src={product.image}
-              alt={product.name}
-              fill
-              className="object-cover transition-transform duration-700 group-hover:scale-110"
-            />
+            <>
+              <Image
+                src={product.image}
+                alt={product.name}
+                fill
+                className="object-cover transition-all duration-700 group-hover:scale-110"
+              />
+              {/* Shine effect on hover */}
+              <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 -translate-x-full group-hover:translate-x-full" />
+            </>
           ) : (
-            <motion.div
-              className="flex h-full items-center justify-center"
-              whileHover={{ scale: 1.1 }}
-              transition={{ duration: 0.3 }}
-            >
-              <Wine className="h-12 w-12 sm:h-16 sm:w-16 lg:h-20 lg:w-20 text-primary/30" />
-            </motion.div>
+            <div className="flex h-full items-center justify-center">
+              <Wine className="h-16 w-16 text-primary/20 transition-all duration-300 group-hover:text-primary/40 group-hover:scale-110" />
+            </div>
           )}
           
-          {/* Gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-60" />
+          {/* Top gradient overlay */}
+          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/40 to-transparent" />
+          
+          {/* Bottom gradient overlay */}
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-card via-card/80 to-transparent" />
           
           {/* Category Badge */}
-          <div className="absolute left-2 top-2 sm:left-3 sm:top-3">
-            <span className="rounded-full bg-primary/90 px-2 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-semibold text-primary-foreground backdrop-blur-sm shadow-lg">
+          <div className="absolute left-3 top-3">
+            <span className="inline-flex items-center rounded-full bg-black/60 backdrop-blur-md px-3 py-1 text-[10px] font-semibold text-white uppercase tracking-wider border border-white/10">
               {product.category}
             </span>
           </div>
 
-
+          {/* Quick Add Button - appears on hover (desktop) */}
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileHover={{ scale: 1 }}
+            className="absolute right-3 top-3 hidden lg:block opacity-0 group-hover:opacity-100 transition-all duration-300"
+          >
+            <Button
+              onClick={() => addToCart(product)}
+              size="icon"
+              className="h-10 w-10 rounded-full bg-primary/90 backdrop-blur-sm text-primary-foreground shadow-xl hover:bg-primary hover:scale-110 transition-all"
+            >
+              <Plus className="h-5 w-5" />
+            </Button>
+          </motion.div>
         </div>
         
-        {/* Content */}
-        <CardContent className="flex flex-col p-2.5 sm:p-3 lg:p-4">
-          <h3 className="mb-0.5 font-serif text-sm sm:text-base font-bold text-card-foreground line-clamp-1 group-hover:text-primary transition-colors">
+        {/* Content Area */}
+        <div className="relative px-4 pb-4 -mt-6">
+          {/* Product Name */}
+          <h3 className="font-serif text-base sm:text-lg font-bold text-foreground line-clamp-1 mb-1 group-hover:text-primary transition-colors">
             {product.name}
           </h3>
-          <p className="mb-2 line-clamp-2 text-[10px] sm:text-xs text-muted-foreground leading-relaxed">
+          
+          {/* Description */}
+          <p className="text-xs text-muted-foreground line-clamp-2 mb-3 leading-relaxed">
             {product.description}
           </p>
           
-          <div className="mt-auto flex items-center justify-between gap-2">
-            <span className="text-base sm:text-lg font-bold text-primary">
-              {formatPrice(product.price)}
-            </span>
+          {/* Price and Add Button */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-col">
+              <span className="text-lg sm:text-xl font-bold text-primary">
+                {formatPrice(product.price)}
+              </span>
+            </div>
             
-            <motion.div whileTap={{ scale: 0.95 }}>
-              <Button
-                onClick={() => addToCart(product)}
-                size="sm"
-                className="gap-1 bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:bg-primary/90 text-xs h-8 px-2.5 sm:px-3 font-semibold"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Add</span>
-              </Button>
-            </motion.div>
+            {/* Mobile Add Button */}
+            <Button
+              onClick={() => addToCart(product)}
+              size="sm"
+              className="lg:flex gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-4 h-9 font-semibold shadow-lg shadow-primary/25 transition-all hover:shadow-xl hover:shadow-primary/30"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              <span className="hidden sm:inline">Adicionar</span>
+            </Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </motion.div>
   )
 }
