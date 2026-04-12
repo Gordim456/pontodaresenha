@@ -22,45 +22,51 @@ export function CategoryFilter({ selectedCategory, onSelectCategory }: CategoryF
   ]
 
   return (
-    <div className="sticky top-16 lg:top-20 z-40 -mx-4 px-4 lg:-mx-8 lg:px-8 py-5 lg:py-6 bg-background/95 backdrop-blur-md">
+    <div className="-mx-4 lg:-mx-8 py-4 lg:py-5 bg-background/95 backdrop-blur-md relative">
       {/* Decorative lines */}
       <div className="absolute left-0 right-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
       <div className="absolute left-0 right-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
-      
-      <div className="flex justify-center">
-        <div className="flex flex-wrap justify-center gap-3 lg:gap-4">
+
+      {/* Scroll container - single row with fade edges */}
+      <div className="relative">
+        {/* Fade esquerdo */}
+        <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-8 bg-gradient-to-r from-background to-transparent lg:hidden" />
+        {/* Fade direito */}
+        <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-8 bg-gradient-to-l from-background to-transparent lg:hidden" />
+
+        <div className="flex gap-2.5 overflow-x-auto scroll-smooth px-4 lg:px-8 lg:flex-wrap lg:justify-center lg:gap-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {allCategories.map((category) => {
             const isSelected = selectedCategory === category.name
-            
+
             return (
               <motion.button
                 key={category.label}
                 onClick={() => onSelectCategory(category.name)}
-                whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="relative"
+                className="relative flex-shrink-0"
               >
-                {/* Glow effect for selected */}
+                {/* Glow pulsante no selecionado */}
                 {isSelected && (
                   <motion.div
                     layoutId="categoryGlow"
-                    className="absolute -inset-1 bg-primary/30 blur-lg rounded-full"
-                    animate={{ opacity: [0.5, 0.8, 0.5] }}
+                    className="absolute -inset-1 rounded-full bg-primary/25 blur-md"
+                    animate={{ opacity: [0.5, 0.9, 0.5] }}
                     transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
                   />
                 )}
-                
+
                 <div className={cn(
-                  "relative flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 lg:px-6 lg:py-3 text-sm lg:text-base font-semibold transition-all duration-300 border-2",
+                  "relative flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-4 py-2 text-sm font-semibold transition-all duration-300",
+                  "lg:px-5 lg:py-2.5 lg:text-base",
                   isSelected
-                    ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/30"
-                    : "bg-card/50 text-foreground border-border/50 hover:border-primary/50 hover:bg-card"
+                    ? "border-primary bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+                    : "border-border/50 bg-card/60 text-foreground hover:border-primary/50 hover:bg-card"
                 )}>
                   <span className="tracking-wide">{category.label}</span>
                   <span className={cn(
-                    "flex h-5 min-w-5 lg:h-6 lg:min-w-6 items-center justify-center rounded-full px-1.5 text-[10px] lg:text-xs font-bold",
-                    isSelected 
-                      ? "bg-primary-foreground/20 text-primary-foreground" 
+                    "flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold",
+                    isSelected
+                      ? "bg-primary-foreground/20 text-primary-foreground"
                       : "bg-primary/10 text-primary"
                   )}>
                     {category.count}
