@@ -78,137 +78,95 @@ interface StoreContextType {
 const StoreContext = createContext<StoreContextType | undefined>(undefined)
 
 const initialProducts: Product[] = [
-  {
-    id: '1',
-    name: 'Combo Premium',
-    description: 'Whisky Red Label 1L + 4 Energeticos + Gelo',
-    price: 189.90,
-    image: '/products/combo-premium.jpg',
-    category: 'Combos'
-  },
-  {
-    id: '2',
-    name: 'Combo Festa',
-    description: 'Vodka Absolut 1L + 6 Sucos + Gelo',
-    price: 159.90,
-    image: '/products/combo-festa.jpg',
-    category: 'Combos'
-  },
-  {
-    id: '3',
-    name: 'Whisky Red Label',
-    description: 'Johnnie Walker Red Label 1L',
-    price: 129.90,
-    image: '/products/whisky-red.jpg',
-    category: 'Whisky'
-  },
-  {
-    id: '4',
-    name: 'Whisky Black Label',
-    description: 'Johnnie Walker Black Label 1L',
-    price: 199.90,
-    image: '/products/whisky-black.jpg',
-    category: 'Whisky'
-  },
-  {
-    id: '5',
-    name: 'Vodka Absolut',
-    description: 'Vodka Absolut Original 1L',
-    price: 89.90,
-    image: '/products/vodka-absolut.jpg',
-    category: 'Vodka'
-  },
-  {
-    id: '6',
-    name: 'Vodka Smirnoff',
-    description: 'Vodka Smirnoff 1L',
-    price: 49.90,
-    image: '/products/vodka-smirnoff.jpg',
-    category: 'Vodka'
-  },
-  {
-    id: '7',
-    name: 'Gin Tanqueray',
-    description: 'Gin Tanqueray London Dry 750ml',
-    price: 119.90,
-    image: '/products/gin-tanqueray.jpg',
-    category: 'Drinks'
-  },
-  {
-    id: '8',
-    name: 'Aperol Spritz Kit',
-    description: 'Aperol 750ml + Prosecco + Agua com gas',
-    price: 169.90,
-    image: '/products/aperol-kit.jpg',
-    category: 'Drinks'
-  },
-  {
-    id: '9',
-    name: 'Combo Resenha',
-    description: '2 Vodkas + 4 Energeticos + Gelo',
-    price: 149.90,
-    image: '/products/combo-festa.jpg',
-    category: 'Combos'
-  },
-  {
-    id: '10',
-    name: 'Whisky Chivas 12',
-    description: 'Chivas Regal 12 Anos 750ml',
-    price: 189.90,
-    image: '/products/whisky-black.jpg',
-    category: 'Whisky'
-  },
-  {
-    id: '11',
-    name: 'Vodka Grey Goose',
-    description: 'Grey Goose Original 750ml',
-    price: 169.90,
-    image: '/products/vodka-absolut.jpg',
-    category: 'Vodka'
-  },
-  {
-    id: '12',
-    name: 'Gin Bombay',
-    description: 'Bombay Sapphire 750ml',
-    price: 129.90,
-    image: '/products/gin-tanqueray.jpg',
-    category: 'Drinks'
-  },
-  {
-    id: '13',
-    name: 'Combo VIP',
-    description: 'Whisky Black + 6 Energeticos + Gelo Premium',
-    price: 279.90,
-    image: '/products/combo-premium.jpg',
-    category: 'Combos'
-  },
-  {
-    id: '14',
-    name: 'Vodka Ciroc',
-    description: 'Ciroc Original 750ml',
-    price: 149.90,
-    image: '/products/vodka-smirnoff.jpg',
-    category: 'Vodka'
-  },
-  {
-    id: '15',
-    name: 'Whisky Jack Daniels',
-    description: 'Jack Daniels Old No.7 1L',
-    price: 179.90,
-    image: '/products/whisky-red.jpg',
-    category: 'Whisky'
-  },
-  {
-    id: '16',
-    name: 'Negroni Kit',
-    description: 'Gin + Campari + Vermute + Gelo',
-    price: 159.90,
-    image: '/products/aperol-kit.jpg',
-    category: 'Drinks'
-  },
+  // PORCOES
+  { id: '1', name: 'Amendoim', description: 'Porcao de amendoim torrado', price: 20.00, image: '/products/torresmo.jpg', category: 'Porcoes' },
+  { id: '2', name: 'Ovo de Codorna', description: 'Porcao de ovos de codorna', price: 16.00, image: '/products/tabua-frios.jpg', category: 'Porcoes' },
+  { id: '3', name: 'Azeitona', description: 'Porcao de azeitonas', price: 13.00, image: '/products/tabua-frios.jpg', category: 'Porcoes' },
+  { id: '4', name: 'Torresmo', description: 'Torresmo crocante', price: 35.00, image: '/products/torresmo.jpg', category: 'Porcoes' },
+  { id: '5', name: 'Tabua de Frios', description: 'Selecao de frios e queijos', price: 55.00, image: '/products/tabua-frios.jpg', category: 'Porcoes' },
+  { id: '6', name: 'Batata Individual', description: 'Porcao individual de batata frita', price: 8.00, image: '/products/porcao-batata.jpg', category: 'Porcoes' },
+  { id: '7', name: 'Batata Simples P', description: 'Batata frita - Pequena', price: 22.00, image: '/products/porcao-batata.jpg', category: 'Porcoes' },
+  { id: '8', name: 'Batata Simples G', description: 'Batata frita - Grande', price: 30.00, image: '/products/porcao-batata.jpg', category: 'Porcoes' },
+  { id: '9', name: 'Batata Cheddar Bacon P', description: 'Batata com cheddar e bacon - Pequena', price: 30.00, image: '/products/porcao-batata.jpg', category: 'Porcoes' },
+  { id: '10', name: 'Batata Cheddar Bacon G', description: 'Batata com cheddar e bacon - Grande', price: 39.00, image: '/products/porcao-batata.jpg', category: 'Porcoes' },
+  { id: '11', name: 'Batata Completa P', description: 'Batata completa - Pequena', price: 34.00, image: '/products/porcao-batata.jpg', category: 'Porcoes' },
+  { id: '12', name: 'Batata Completa G', description: 'Batata completa - Grande', price: 42.00, image: '/products/porcao-batata.jpg', category: 'Porcoes' },
+  { id: '13', name: 'Anel de Cebola', description: 'Aneis de cebola empanados', price: 27.00, image: '/products/cebola.jpg', category: 'Porcoes' },
+  { id: '14', name: 'Mini Pasteis 8un', description: 'Mini pasteis - 8 unidades', price: 26.00, image: '/products/pastel.jpg', category: 'Porcoes' },
+  { id: '15', name: 'Mini Pasteis 15un', description: 'Mini pasteis - 15 unidades', price: 40.00, image: '/products/pastel.jpg', category: 'Porcoes' },
+  { id: '16', name: 'Quibe', description: 'Porcao de quibe frito', price: 39.00, image: '/products/quibe.jpg', category: 'Porcoes' },
+  { id: '17', name: 'Quibe com Catupiry', description: 'Quibe recheado com catupiry', price: 41.00, image: '/products/quibe.jpg', category: 'Porcoes' },
+  { id: '18', name: 'File de Tilapia', description: 'File de tilapia empanado', price: 60.00, image: '/products/tilapia.jpg', category: 'Porcoes' },
+  { id: '19', name: 'Iscas de Frango', description: 'Iscas de frango empanadas', price: 42.00, image: '/products/frango.jpg', category: 'Porcoes' },
+  { id: '20', name: 'Frango a Passarinho', description: 'Frango frito em pedacos', price: 32.00, image: '/products/frango.jpg', category: 'Porcoes' },
+  { id: '21', name: 'Calabresa Acebolada', description: 'Calabresa grelhada com cebola', price: 40.00, image: '/products/calabresa.jpg', category: 'Porcoes' },
+  { id: '22', name: 'Costelinha de Porco', description: 'Costelinha suina assada', price: 45.00, image: '/products/costelinha.jpg', category: 'Porcoes' },
+  { id: '23', name: 'Contra File', description: 'Porcao de contra file grelhado', price: 70.00, image: '/products/contrafile.jpg', category: 'Porcoes' },
+  { id: '24', name: 'Mandioca Frita', description: 'Mandioca frita crocante', price: 26.00, image: '/products/mandioca.jpg', category: 'Porcoes' },
+  
+  // ACOMPANHAMENTOS
+  { id: '25', name: 'Arroz', description: 'Porcao de arroz branco', price: 12.00, image: '/products/tabua-frios.jpg', category: 'Acompanhamentos' },
+  { id: '26', name: 'Feijao', description: 'Porcao de feijao', price: 12.00, image: '/products/tabua-frios.jpg', category: 'Acompanhamentos' },
+  { id: '27', name: 'Vinagrete', description: 'Porcao de vinagrete', price: 4.00, image: '/products/tabua-frios.jpg', category: 'Acompanhamentos' },
+  
+  // CERVEJAS LATA
+  { id: '28', name: 'Skol Lata', description: 'Cerveja Skol lata 350ml', price: 5.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
+  { id: '29', name: 'Antartica Lata', description: 'Cerveja Antartica lata 350ml', price: 5.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
+  { id: '30', name: 'Original Lata', description: 'Cerveja Original lata 350ml', price: 5.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
+  { id: '31', name: 'Amstel Lata', description: 'Cerveja Amstel lata 350ml', price: 5.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
+  { id: '32', name: 'Heineken Lata', description: 'Cerveja Heineken lata 350ml', price: 8.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
+  { id: '33', name: 'Budweiser Lata', description: 'Cerveja Budweiser lata 350ml', price: 8.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
+  
+  // ROMARINHO
+  { id: '34', name: 'Skol Romarinho', description: 'Cerveja Skol romarinho', price: 3.50, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
+  { id: '35', name: 'Antartica Romarinho', description: 'Cerveja Antartica romarinho', price: 3.50, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
+  { id: '36', name: 'Original Romarinho', description: 'Cerveja Original romarinho', price: 4.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
+  
+  // 600ML
+  { id: '37', name: 'Skol 600ml', description: 'Cerveja Skol garrafa 600ml', price: 9.50, image: '/products/cerveja-600.jpg', category: 'Cervejas' },
+  { id: '38', name: 'Antartica 600ml', description: 'Cerveja Antartica garrafa 600ml', price: 9.50, image: '/products/cerveja-600.jpg', category: 'Cervejas' },
+  { id: '39', name: 'Original 600ml', description: 'Cerveja Original garrafa 600ml', price: 10.00, image: '/products/cerveja-600.jpg', category: 'Cervejas' },
+  
+  // LITRAO
+  { id: '40', name: 'Skol Litrao', description: 'Cerveja Skol litrao 1L', price: 11.50, image: '/products/cerveja-600.jpg', category: 'Cervejas' },
+  { id: '41', name: 'Antartica Litrao', description: 'Cerveja Antartica litrao 1L', price: 11.50, image: '/products/cerveja-600.jpg', category: 'Cervejas' },
+  
+  // LONG NECK
+  { id: '42', name: 'Heineken Long Neck', description: 'Cerveja Heineken long neck', price: 10.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
+  
+  // AGUA
+  { id: '43', name: 'Agua', description: 'Agua mineral 500ml', price: 2.50, image: '/products/refrigerante.jpg', category: 'Bebidas' },
+  { id: '44', name: 'Agua com Gas', description: 'Agua mineral com gas 500ml', price: 3.00, image: '/products/refrigerante.jpg', category: 'Bebidas' },
+  
+  // SUCOS
+  { id: '45', name: 'Suco Copo', description: 'Suco natural - copo', price: 10.00, image: '/products/suco.jpg', category: 'Sucos' },
+  { id: '46', name: 'Suco 1L', description: 'Suco natural - 1 litro', price: 20.00, image: '/products/suco.jpg', category: 'Sucos' },
+  { id: '47', name: 'Suco 1,5L', description: 'Suco natural - 1,5 litros', price: 25.00, image: '/products/suco.jpg', category: 'Sucos' },
+  
+  // CAIPIRINHAS
+  { id: '48', name: 'Caipirinha Maracuja', description: 'Caipirinha de maracuja', price: 20.00, image: '/products/caipirinha.jpg', category: 'Caipirinhas' },
+  { id: '49', name: 'Caipirinha Limao', description: 'Caipirinha tradicional de limao', price: 15.00, image: '/products/caipirinha.jpg', category: 'Caipirinhas' },
+  
+  // DOSES
+  { id: '50', name: 'Dose Whisky', description: 'Dose de whisky', price: 25.00, image: '/products/dose-whisky.jpg', category: 'Doses' },
+  { id: '51', name: 'Dose Campari', description: 'Dose de campari', price: 20.00, image: '/products/dose-whisky.jpg', category: 'Doses' },
+  { id: '52', name: 'Dose Jurupinga', description: 'Dose de jurupinga', price: 17.00, image: '/products/dose-whisky.jpg', category: 'Doses' },
+  
+  // REFRIGERANTES
+  { id: '53', name: 'Refrigerante Lata', description: 'Refrigerante lata 350ml', price: 5.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
+  { id: '54', name: 'Refrigerante 600ml', description: 'Refrigerante garrafa 600ml', price: 8.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
+  { id: '55', name: 'Refrigerante 2L', description: 'Refrigerante garrafa 2 litros', price: 10.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
+  { id: '56', name: 'H2O', description: 'H2O 500ml', price: 6.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
+  
+  // COCA-COLA
+  { id: '57', name: 'Coca-Cola Lata', description: 'Coca-Cola lata 350ml', price: 5.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
+  { id: '58', name: 'Coca-Cola 600ml', description: 'Coca-Cola garrafa 600ml', price: 8.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
+  { id: '59', name: 'Coca-Cola 1L', description: 'Coca-Cola garrafa 1 litro', price: 10.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
+  { id: '60', name: 'Coca-Cola 2L', description: 'Coca-Cola garrafa 2 litros', price: 14.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
+  { id: '61', name: 'Coca-Cola 2,5L', description: 'Coca-Cola garrafa 2,5 litros', price: 15.50, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
 ]
 
-const initialCategories = ['Combos', 'Whisky', 'Vodka', 'Drinks']
+const initialCategories = ['Porcoes', 'Acompanhamentos', 'Cervejas', 'Bebidas', 'Sucos', 'Caipirinhas', 'Doses', 'Refrigerantes']
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>(initialProducts)
