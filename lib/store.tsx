@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react'
+import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react'
 
 export interface Product {
   id: string
@@ -183,9 +183,46 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [customers, setCustomers] = useState<Customer[]>([])
   const [orders, setOrders] = useState<Order[]>([])
   const [isAdmin, setIsAdmin] = useState(false)
-  const [adminPassword, setAdminPassword] = useState('admin123')
-  const [whatsappNumber, setWhatsappNumber] = useState('5517997853416')
-  const [deliveryFee, setDeliveryFee] = useState(5.00)
+  
+  // Configuracoes persistidas no localStorage
+  const [adminPassword, setAdminPasswordState] = useState('admin123')
+  const [whatsappNumber, setWhatsappNumberState] = useState('5517997853416')
+  const [deliveryFee, setDeliveryFeeState] = useState(5.00)
+  
+  // Carregar configuracoes do localStorage na inicializacao
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedPassword = localStorage.getItem('adminPassword')
+      const savedWhatsapp = localStorage.getItem('whatsappNumber')
+      const savedDeliveryFee = localStorage.getItem('deliveryFee')
+      
+      if (savedPassword) setAdminPasswordState(savedPassword)
+      if (savedWhatsapp) setWhatsappNumberState(savedWhatsapp)
+      if (savedDeliveryFee) setDeliveryFeeState(parseFloat(savedDeliveryFee))
+    }
+  }, [])
+  
+  // Funcoes que salvam no localStorage
+  const setAdminPassword = useCallback((password: string) => {
+    setAdminPasswordState(password)
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('adminPassword', password)
+    }
+  }, [])
+  
+  const setWhatsappNumber = useCallback((number: string) => {
+    setWhatsappNumberState(number)
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('whatsappNumber', number)
+    }
+  }, [])
+  
+  const setDeliveryFee = useCallback((fee: number) => {
+    setDeliveryFeeState(fee)
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('deliveryFee', fee.toString())
+    }
+  }, [])
 
   const addProduct = useCallback((product: Product) => {
     setProducts(prev => [...prev, product])
