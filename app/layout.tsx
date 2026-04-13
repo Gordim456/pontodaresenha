@@ -25,8 +25,12 @@ export const metadata: Metadata = {
   description: 'O melhor lugar para a sua resenha! Petiscos, drinks e muito mais. Faca seu pedido pelo catalogo.',
   generator: 'v0.app',
   icons: {
-    icon: '/logo.png',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/logo.png', type: 'image/png' },
+    ],
     apple: '/logo.png',
+    shortcut: '/favicon.ico',
   },
 }
 
