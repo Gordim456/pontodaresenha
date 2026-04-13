@@ -3,12 +3,15 @@ import { NextResponse } from 'next/server'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
+// Email fixo do proprietario
+const OWNER_EMAIL = 'gustavovidotte159@gmail.com'
+
 // Armazena codigos temporarios em memoria (em producao, usar banco de dados)
 const resetCodes = new Map<string, { code: string; expires: number }>()
 
 export async function POST(request: Request) {
   try {
-    const { email, action } = await request.json()
+    const { action } = await request.json()
 
     if (action === 'send') {
       // Gera codigo de 6 digitos
@@ -17,13 +20,13 @@ export async function POST(request: Request) {
       // Expira em 10 minutos
       const expires = Date.now() + 10 * 60 * 1000
       
-      // Salva o codigo
-      resetCodes.set(email, { code, expires })
+      // Salva o codigo (usando email fixo do proprietario)
+      resetCodes.set(OWNER_EMAIL, { code, expires })
 
-      // Envia email
+      // Envia email para o proprietario
       const { error } = await resend.emails.send({
         from: 'Ponto da Resenha <onboarding@resend.dev>',
-        to: email,
+        to: OWNER_EMAIL,
         subject: 'Codigo de Recuperacao de Senha - Ponto da Resenha',
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px;">
@@ -59,14 +62,14 @@ export async function POST(request: Request) {
 
     if (action === 'verify') {
       const { code } = await request.json()
-      const stored = resetCodes.get(email)
+      const stored = resetCodes.get(OWNER_EMAIL)
 
       if (!stored) {
         return NextResponse.json({ success: false, error: 'Codigo nao encontrado. Solicite um novo.' }, { status: 400 })
       }
 
       if (Date.now() > stored.expires) {
-        resetCodes.delete(email)
+        resetCodes.delete(OWNER_EMAIL)
         return NextResponse.json({ success: false, error: 'Codigo expirado. Solicite um novo.' }, { status: 400 })
       }
 
@@ -75,7 +78,7 @@ export async function POST(request: Request) {
       }
 
       // Codigo valido - remove da memoria
-      resetCodes.delete(email)
+      resetCodes.delete(OWNER_EMAIL)
       return NextResponse.json({ success: true, message: 'Codigo verificado com sucesso' })
     }
 

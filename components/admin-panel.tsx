@@ -66,7 +66,6 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
   // Reset password states
   const [showResetPassword, setShowResetPassword] = useState(false)
   const [resetStep, setResetStep] = useState<'email' | 'code' | 'newpass'>('email')
-  const [resetEmail, setResetEmail] = useState('')
   const [resetCode, setResetCode] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -133,12 +132,8 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     setIsLoading(false)
   }
 
-  // Reset password functions
+  // Reset password functions - envia direto para email do proprietario
   const handleSendCode = async () => {
-    if (!resetEmail.trim()) {
-      setResetError('Digite seu email')
-      return
-    }
     setResetLoading(true)
     setResetError('')
     
@@ -146,14 +141,14 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
       const response = await fetch('/api/send-reset-code', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: resetEmail, action: 'send' })
+        body: JSON.stringify({ action: 'send' })
       })
       
       const data = await response.json()
       
       if (data.success) {
         setResetStep('code')
-        setResetSuccess('Codigo enviado para seu email!')
+        setResetSuccess('Codigo enviado para o email do proprietario!')
       } else {
         setResetError(data.error || 'Erro ao enviar codigo')
       }
@@ -176,7 +171,7 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
       const response = await fetch('/api/send-reset-code', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: resetEmail, action: 'verify', code: resetCode })
+        body: JSON.stringify({ action: 'verify', code: resetCode })
       })
       
       const data = await response.json()
@@ -223,7 +218,6 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
   const resetPasswordFlow = () => {
     setShowResetPassword(false)
     setResetStep('email')
-    setResetEmail('')
     setResetCode('')
     setNewPassword('')
     setConfirmPassword('')
@@ -492,7 +486,7 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                                 <div>
                                   <h3 className="font-semibold text-foreground">Recuperar Senha</h3>
                                   <p className="text-xs text-muted-foreground">
-                                    {resetStep === 'email' && 'Digite seu email'}
+                                    {resetStep === 'email' && 'Enviar codigo para seu email'}
                                     {resetStep === 'code' && 'Digite o codigo recebido'}
                                     {resetStep === 'newpass' && 'Crie uma nova senha'}
                                   </p>
@@ -510,18 +504,11 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
 
                             <div className="space-y-4">
                               {resetStep === 'email' && (
-                                <div>
-                                  <Label className="text-sm">Email do proprietario</Label>
-                                  <div className="relative mt-2">
-                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input
-                                      type="email"
-                                      value={resetEmail}
-                                      onChange={(e) => { setResetEmail(e.target.value); setResetError('') }}
-                                      placeholder="seu@email.com"
-                                      className="pl-10"
-                                    />
-                                  </div>
+                                <div className="text-center py-4">
+                                  <Mail className="h-12 w-12 mx-auto text-primary mb-3" />
+                                  <p className="text-sm text-muted-foreground">
+                                    Um codigo de 6 digitos sera enviado para o email do proprietario
+                                  </p>
                                 </div>
                               )}
 
@@ -591,7 +578,7 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                                   <RefreshCw className="h-4 w-4 animate-spin" />
                                 ) : (
                                   <>
-                                    {resetStep === 'email' && 'Enviar Codigo'}
+                                    {resetStep === 'email' && 'Enviar Codigo para Email'}
                                     {resetStep === 'code' && 'Verificar Codigo'}
                                     {resetStep === 'newpass' && 'Alterar Senha'}
                                   </>
@@ -600,10 +587,10 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
 
                               {resetStep === 'code' && (
                                 <button
-                                  onClick={() => setResetStep('email')}
+                                  onClick={handleSendCode}
                                   className="w-full text-center text-sm text-muted-foreground hover:text-foreground"
                                 >
-                                  Voltar
+                                  Reenviar codigo
                                 </button>
                               )}
                             </div>
