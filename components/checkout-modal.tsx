@@ -30,10 +30,13 @@ type OrderType = 'delivery' | 'pickup' | 'local'
 type PaymentMethod = 'cash' | 'card' | 'pix'
 
 export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
-  const { cart, cartTotal, clearCart, addOrder, addCustomer, whatsappNumber } = useStore()
+  const { cart, cartTotal, clearCart, addOrder, addCustomer, whatsappNumber, deliveryFee } = useStore()
   
   const [step, setStep] = useState(1)
   const [orderType, setOrderType] = useState<OrderType>('delivery')
+  
+  // Calcula total com taxa de entrega
+  const finalTotal = orderType === 'delivery' ? cartTotal + deliveryFee : cartTotal
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pix')
   const [cashAmount, setCashAmount] = useState('')
   const [formData, setFormData] = useState({
@@ -65,9 +68,9 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
   const cashAmountNum = parseFloat(cashAmount) || 0
   const changeStatus = cashAmountNum === 0 
     ? null 
-    : cashAmountNum === cartTotal 
+    : cashAmountNum === finalTotal 
       ? 'exact' 
-      : cashAmountNum > cartTotal 
+      : cashAmountNum > finalTotal 
         ? 'change' 
         : 'insufficient'
 
@@ -82,7 +85,11 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
     cart.forEach(item => {
       message += `• ${item.quantity}x ${item.name} - ${formatPrice(item.price * item.quantity)}\n`
     })
-    message += `\n*Total:* ${formatPrice(cartTotal)}\n\n`
+    message += `\n*Subtotal:* ${formatPrice(cartTotal)}\n`
+    if (orderType === 'delivery') {
+      message += `*Taxa de entrega:* ${formatPrice(deliveryFee)}\n`
+    }
+    message += `*TOTAL:* ${formatPrice(finalTotal)}\n\n`
     message += `*Tipo:* ${orderTypeLabels[orderType]}\n`
     if (orderType === 'delivery' && formData.address) {
       message += `*Endereco:* ${formData.address}`
@@ -93,7 +100,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
     if (paymentMethod === 'cash' && cashAmountNum > 0) {
       message += `*Pagando com:* ${formatPrice(cashAmountNum)}\n`
       if (changeStatus === 'exact') message += `Sem troco\n`
-      else if (changeStatus === 'change') message += `*Troco:* ${formatPrice(cashAmountNum - cartTotal)}\n`
+      else if (changeStatus === 'change') message += `*Troco:* ${formatPrice(cashAmountNum - finalTotal)}\n`
     }
     return message
   }
@@ -109,7 +116,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
     addOrder({
       id: orderId,
       items: cart,
-      total: cartTotal,
+      total: finalTotal,
       customer: { name: formData.name, lastName: '', phone: formData.phone },
       orderType,
       paymentMethod,
@@ -403,8 +410,8 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                               )}
                             >
                               {changeStatus === 'exact' && <><CheckCircle className="h-4 w-4" /> Sem troco</>}
-                              {changeStatus === 'change' && <><AlertCircle className="h-4 w-4" /> Troco: {formatPrice(cashAmountNum - cartTotal)}</>}
-                              {changeStatus === 'insufficient' && <><XCircle className="h-4 w-4" /> Faltam {formatPrice(cartTotal - cashAmountNum)}</>}
+                              {changeStatus === 'change' && <><AlertCircle className="h-4 w-4" /> Troco: {formatPrice(cashAmountNum - finalTotal)}</>}
+                              {changeStatus === 'insufficient' && <><XCircle className="h-4 w-4" /> Faltam {formatPrice(finalTotal - cashAmountNum)}</>}
                             </motion.div>
                           )}
                         </AnimatePresence>
@@ -414,9 +421,21 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
 
                   {/* Total */}
                   <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground">Total do pedido</span>
-                      <span className="text-xl font-bold text-primary">{formatPrice(cartTotal)}</span>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Subtotal</span>
+                        <span>{formatPrice(cartTotal)}</span>
+                      </div>
+                      {orderType === 'delivery' && (
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Taxa de entrega</span>
+                          <span>{formatPrice(deliveryFee)}</span>
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between border-t border-border/50 pt-2">
+                        <span className="font-medium">Total</span>
+                        <span className="text-xl font-bold text-primary">{formatPrice(finalTotal)}</span>
+                      </div>
                     </div>
                   </div>
 
@@ -484,9 +503,15 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                         <span className="text-foreground font-medium">{formatPrice(item.price * item.quantity)}</span>
                       </div>
                     ))}
+                    {orderType === 'delivery' && (
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Taxa de entrega</span>
+                        <span className="text-foreground font-medium">{formatPrice(deliveryFee)}</span>
+                      </div>
+                    )}
                     <div className="mt-2 flex justify-between border-t border-border/50 pt-2">
                       <span className="font-semibold text-foreground">Total</span>
-                      <span className="font-bold text-primary">{formatPrice(cartTotal)}</span>
+                      <span className="font-bold text-primary">{formatPrice(finalTotal)}</span>
                     </div>
                   </div>
 

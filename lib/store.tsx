@@ -79,6 +79,8 @@ interface StoreContextType {
   // Config
   whatsappNumber: string
   setWhatsappNumber: (number: string) => void
+  deliveryFee: number
+  setDeliveryFee: (fee: number) => void
 }
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined)
@@ -183,6 +185,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false)
   const [adminPassword, setAdminPassword] = useState('admin123')
   const [whatsappNumber, setWhatsappNumber] = useState('5517997853416')
+  const [deliveryFee, setDeliveryFee] = useState(5.00)
 
   const addProduct = useCallback((product: Product) => {
     setProducts(prev => [...prev, product])
@@ -282,6 +285,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setAdminPassword,
       whatsappNumber,
       setWhatsappNumber,
+      deliveryFee,
+      setDeliveryFee,
     }}>
       {children}
     </StoreContext.Provider>

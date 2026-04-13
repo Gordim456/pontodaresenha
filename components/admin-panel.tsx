@@ -76,6 +76,10 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
   // WhatsApp edit state
   const [editWhatsapp, setEditWhatsapp] = useState('')
   const [whatsappSaved, setWhatsappSaved] = useState(false)
+  
+  // Delivery fee state
+  const [editDeliveryFee, setEditDeliveryFee] = useState('')
+  const [deliveryFeeSaved, setDeliveryFeeSaved] = useState(false)
 
   const {
     products,
@@ -93,7 +97,9 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     adminPassword,
     setAdminPassword,
     whatsappNumber,
-    setWhatsappNumber
+    setWhatsappNumber,
+    deliveryFee,
+    setDeliveryFee
   } = useStore()
 
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
@@ -1294,6 +1300,68 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                             >
                               <Phone className="h-4 w-4" />
                               Salvar WhatsApp
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Taxa de Entrega */}
+                      <Card className="border-border/50">
+                        <CardContent className="p-5">
+                          <div className="flex items-center gap-3 mb-5">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-500/10">
+                              <DollarSign className="h-5 w-5 text-orange-500" />
+                            </div>
+                            <div>
+                              <h3 className="font-semibold text-foreground">Taxa de Entrega</h3>
+                              <p className="text-xs text-muted-foreground">Valor cobrado nas entregas</p>
+                            </div>
+                          </div>
+
+                          <div className="space-y-3">
+                            <div>
+                              <Label className="text-xs text-muted-foreground">Taxa atual</Label>
+                              <p className="font-medium text-sm mt-1 text-primary">
+                                {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(deliveryFee)}
+                              </p>
+                            </div>
+                            <div>
+                              <Label className="text-xs text-muted-foreground">Nova taxa (R$)</Label>
+                              <Input
+                                type="number"
+                                step="0.50"
+                                min="0"
+                                value={editDeliveryFee}
+                                onChange={(e) => { 
+                                  setEditDeliveryFee(e.target.value)
+                                  setDeliveryFeeSaved(false)
+                                }}
+                                placeholder="5.00"
+                                className="mt-1.5"
+                              />
+                            </div>
+
+                            {deliveryFeeSaved && (
+                              <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 p-2.5 text-sm text-emerald-400">
+                                <Check className="h-4 w-4 shrink-0" />
+                                Taxa de entrega atualizada!
+                              </div>
+                            )}
+
+                            <Button
+                              onClick={() => {
+                                const fee = parseFloat(editDeliveryFee)
+                                if (!isNaN(fee) && fee >= 0) {
+                                  setDeliveryFee(fee)
+                                  setDeliveryFeeSaved(true)
+                                  setEditDeliveryFee('')
+                                }
+                              }}
+                              className="w-full gap-2"
+                              disabled={!editDeliveryFee || parseFloat(editDeliveryFee) < 0}
+                            >
+                              <DollarSign className="h-4 w-4" />
+                              Salvar Taxa
                             </Button>
                           </div>
                         </CardContent>
