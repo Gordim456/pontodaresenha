@@ -124,7 +124,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
 
   const handleSendWhatsApp = () => {
     const message = buildWhatsAppMessage()
-    const whatsappNumber = '5511999999999'
+    const whatsappNumber = '5517997853416'
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
     window.open(whatsappUrl, '_blank')
   }

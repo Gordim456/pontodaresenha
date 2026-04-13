@@ -5,7 +5,7 @@ import { MessageCircle } from 'lucide-react'
 
 export function WhatsAppButton() {
   const handleClick = () => {
-    const whatsappNumber = '5511999999999' // Substituir pelo número real
+    const whatsappNumber = '5517997853416'
     const message = 'Olá! Gostaria de fazer um pedido.'
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
     window.open(whatsappUrl, '_blank')
