@@ -1162,64 +1162,168 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
 
                   {/* Config Tab */}
                   <TabsContent value="config" className="flex-1 overflow-y-auto p-4 mt-0">
-                    <Card className="border-border/50">
-                      <CardContent className="p-6">
-                        <div className="flex items-center gap-3 mb-6">
-                          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                            <Key className="h-6 w-6 text-primary" />
-                          </div>
-                          <div>
-                            <h3 className="font-semibold text-foreground">Alterar Senha</h3>
-                            <p className="text-sm text-muted-foreground">Atualize sua senha de acesso ao painel</p>
-                          </div>
-                        </div>
-
-                        <div className="space-y-4">
-                          <div>
-                            <Label className="text-sm">Nova Senha</Label>
-                            <Input
-                              type="password"
-                              value={newPassword}
-                              onChange={(e) => { setNewPassword(e.target.value); setResetError('') }}
-                              placeholder="Digite a nova senha"
-                              className="mt-2"
-                            />
-                          </div>
-                          <div>
-                            <Label className="text-sm">Confirmar Nova Senha</Label>
-                            <Input
-                              type="password"
-                              value={confirmPassword}
-                              onChange={(e) => { setConfirmPassword(e.target.value); setResetError('') }}
-                              placeholder="Confirme a nova senha"
-                              className="mt-2"
-                            />
-                          </div>
-
-                          {resetError && (
-                            <div className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-                              <AlertCircle className="h-4 w-4 shrink-0" />
-                              {resetError}
+                    <div className="space-y-4">
+                      {/* Informacoes do Estabelecimento */}
+                      <Card className="border-border/50">
+                        <CardContent className="p-5">
+                          <div className="flex items-center gap-3 mb-5">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                              <Package className="h-5 w-5 text-primary" />
                             </div>
-                          )}
-
-                          {resetSuccess && (
-                            <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-400">
-                              <Check className="h-4 w-4 shrink-0" />
-                              {resetSuccess}
+                            <div>
+                              <h3 className="font-semibold text-foreground">Informacoes do Estabelecimento</h3>
+                              <p className="text-xs text-muted-foreground">Dados exibidos no cardapio</p>
                             </div>
-                          )}
+                          </div>
+                          <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="space-y-1.5">
+                              <Label className="text-xs text-muted-foreground">Nome</Label>
+                              <p className="font-medium">Ponto da Resenha</p>
+                            </div>
+                            <div className="space-y-1.5">
+                              <Label className="text-xs text-muted-foreground">Tipo</Label>
+                              <p className="font-medium">Petiscaria</p>
+                            </div>
+                            <div className="space-y-1.5">
+                              <Label className="text-xs text-muted-foreground">WhatsApp</Label>
+                              <p className="font-medium">(17) 99785-3416</p>
+                            </div>
+                            <div className="space-y-1.5">
+                              <Label className="text-xs text-muted-foreground">Status</Label>
+                              <div className="flex items-center gap-2">
+                                <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                                <span className="font-medium text-emerald-500">Online</span>
+                              </div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
 
-                          <Button
-                            onClick={handleChangePassword}
-                            className="w-full gap-2"
-                          >
-                            <Key className="h-4 w-4" />
-                            Salvar Nova Senha
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
+                      {/* Estatisticas */}
+                      <Card className="border-border/50">
+                        <CardContent className="p-5">
+                          <div className="flex items-center gap-3 mb-5">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/10">
+                              <TrendingUp className="h-5 w-5 text-blue-500" />
+                            </div>
+                            <div>
+                              <h3 className="font-semibold text-foreground">Resumo do Sistema</h3>
+                              <p className="text-xs text-muted-foreground">Visao geral dos dados</p>
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                            <div className="rounded-lg bg-secondary/50 p-3 text-center">
+                              <p className="text-2xl font-bold text-primary">{products.length}</p>
+                              <p className="text-xs text-muted-foreground">Produtos</p>
+                            </div>
+                            <div className="rounded-lg bg-secondary/50 p-3 text-center">
+                              <p className="text-2xl font-bold text-blue-500">{categories.length}</p>
+                              <p className="text-xs text-muted-foreground">Categorias</p>
+                            </div>
+                            <div className="rounded-lg bg-secondary/50 p-3 text-center">
+                              <p className="text-2xl font-bold text-emerald-500">{customers.length}</p>
+                              <p className="text-xs text-muted-foreground">Clientes</p>
+                            </div>
+                            <div className="rounded-lg bg-secondary/50 p-3 text-center">
+                              <p className="text-2xl font-bold text-amber-500">{orders.length}</p>
+                              <p className="text-xs text-muted-foreground">Pedidos</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Alterar Senha */}
+                      <Card className="border-border/50">
+                        <CardContent className="p-5">
+                          <div className="flex items-center gap-3 mb-5">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10">
+                              <Key className="h-5 w-5 text-amber-500" />
+                            </div>
+                            <div>
+                              <h3 className="font-semibold text-foreground">Seguranca</h3>
+                              <p className="text-xs text-muted-foreground">Alterar senha de acesso ao painel</p>
+                            </div>
+                          </div>
+
+                          <div className="space-y-3">
+                            <div>
+                              <Label className="text-xs text-muted-foreground">Nova Senha</Label>
+                              <Input
+                                type="password"
+                                value={newPassword}
+                                onChange={(e) => { setNewPassword(e.target.value); setResetError(''); setResetSuccess('') }}
+                                placeholder="••••••••"
+                                className="mt-1.5"
+                                autoComplete="new-password"
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-muted-foreground">Confirmar Nova Senha</Label>
+                              <Input
+                                type="password"
+                                value={confirmPassword}
+                                onChange={(e) => { setConfirmPassword(e.target.value); setResetError(''); setResetSuccess('') }}
+                                placeholder="••••••••"
+                                className="mt-1.5"
+                                autoComplete="new-password"
+                              />
+                            </div>
+
+                            {resetError && (
+                              <div className="flex items-center gap-2 rounded-lg bg-destructive/10 p-2.5 text-sm text-destructive">
+                                <AlertCircle className="h-4 w-4 shrink-0" />
+                                {resetError}
+                              </div>
+                            )}
+
+                            {resetSuccess && (
+                              <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 p-2.5 text-sm text-emerald-400">
+                                <Check className="h-4 w-4 shrink-0" />
+                                {resetSuccess}
+                              </div>
+                            )}
+
+                            <Button
+                              onClick={handleChangePassword}
+                              className="w-full gap-2"
+                              disabled={!newPassword || !confirmPassword}
+                            >
+                              <Key className="h-4 w-4" />
+                              Salvar Nova Senha
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Sobre */}
+                      <Card className="border-border/50">
+                        <CardContent className="p-5">
+                          <div className="flex items-center gap-3 mb-4">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary">
+                              <Settings className="h-5 w-5 text-muted-foreground" />
+                            </div>
+                            <div>
+                              <h3 className="font-semibold text-foreground">Sobre o Sistema</h3>
+                              <p className="text-xs text-muted-foreground">Informacoes do cardapio digital</p>
+                            </div>
+                          </div>
+                          <div className="space-y-2 text-sm">
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">Versao</span>
+                              <span className="font-medium">1.0.0</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">Desenvolvido por</span>
+                              <span className="font-medium text-primary">GV Software</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">Suporte</span>
+                              <span className="font-medium">contato.gvsoftware@gmail.com</span>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
                   </TabsContent>
                 </Tabs>
               </div>
