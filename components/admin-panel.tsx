@@ -1319,11 +1319,30 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                           </div>
 
                           <div className="space-y-3">
-                            <div>
-                              <Label className="text-xs text-muted-foreground">Taxa atual</Label>
-                              <p className="font-medium text-sm mt-1 text-primary">
-                                {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(deliveryFee)}
-                              </p>
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <Label className="text-xs text-muted-foreground">Taxa atual</Label>
+                                <p className="font-medium text-sm mt-1 text-primary">
+                                  {deliveryFee > 0 
+                                    ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(deliveryFee)
+                                    : 'Gratis'
+                                  }
+                                </p>
+                              </div>
+                              {deliveryFee > 0 && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setDeliveryFee(0)
+                                    setDeliveryFeeSaved(true)
+                                  }}
+                                  className="text-xs text-destructive border-destructive/30 hover:bg-destructive/10"
+                                >
+                                  <Trash2 className="h-3 w-3 mr-1" />
+                                  Remover
+                                </Button>
+                              )}
                             </div>
                             <div>
                               <Label className="text-xs text-muted-foreground">Nova taxa (R$)</Label>

@@ -86,7 +86,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
       message += `• ${item.quantity}x ${item.name} - ${formatPrice(item.price * item.quantity)}\n`
     })
     message += `\n*Subtotal:* ${formatPrice(cartTotal)}\n`
-    if (orderType === 'delivery') {
+    if (orderType === 'delivery' && deliveryFee > 0) {
       message += `*Taxa de entrega:* ${formatPrice(deliveryFee)}\n`
     }
     message += `*TOTAL:* ${formatPrice(finalTotal)}\n\n`
@@ -426,7 +426,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                         <span className="text-muted-foreground">Subtotal</span>
                         <span>{formatPrice(cartTotal)}</span>
                       </div>
-                      {orderType === 'delivery' && (
+                      {orderType === 'delivery' && deliveryFee > 0 && (
                         <div className="flex items-center justify-between text-sm">
                           <span className="text-muted-foreground">Taxa de entrega</span>
                           <span>{formatPrice(deliveryFee)}</span>
@@ -503,7 +503,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                         <span className="text-foreground font-medium">{formatPrice(item.price * item.quantity)}</span>
                       </div>
                     ))}
-                    {orderType === 'delivery' && (
+                    {orderType === 'delivery' && deliveryFee > 0 && (
                       <div className="flex justify-between text-sm">
                         <span className="text-muted-foreground">Taxa de entrega</span>
                         <span className="text-foreground font-medium">{formatPrice(deliveryFee)}</span>
