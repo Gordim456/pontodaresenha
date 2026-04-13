@@ -11,7 +11,8 @@ const resetCodes = new Map<string, { code: string; expires: number }>()
 
 export async function POST(request: Request) {
   try {
-    const { action } = await request.json()
+    const body = await request.json()
+    const { action, code } = body
 
     if (action === 'send') {
       // Gera codigo de 6 digitos
@@ -61,7 +62,6 @@ export async function POST(request: Request) {
     }
 
     if (action === 'verify') {
-      const { code } = await request.json()
       const stored = resetCodes.get(OWNER_EMAIL)
 
       if (!stored) {
