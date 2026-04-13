@@ -73,6 +73,8 @@ interface StoreContextType {
   // Admin
   isAdmin: boolean
   setIsAdmin: (value: boolean) => void
+  adminPassword: string
+  setAdminPassword: (password: string) => void
 }
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined)
@@ -175,6 +177,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [customers, setCustomers] = useState<Customer[]>([])
   const [orders, setOrders] = useState<Order[]>([])
   const [isAdmin, setIsAdmin] = useState(false)
+  const [adminPassword, setAdminPassword] = useState('admin123')
 
   const addProduct = useCallback((product: Product) => {
     setProducts(prev => [...prev, product])
@@ -270,6 +273,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       updateOrderStatus,
       isAdmin,
       setIsAdmin,
+      adminPassword,
+      setAdminPassword,
     }}>
       {children}
     </StoreContext.Provider>

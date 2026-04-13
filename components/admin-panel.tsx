@@ -25,7 +25,11 @@ import {
   Phone,
   User,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Mail,
+  Key,
+  RefreshCw,
+  Settings
 } from 'lucide-react'
 import { useStore, Product, Order, Customer } from '@/lib/store'
 import { Button } from '@/components/ui/button'
@@ -49,8 +53,6 @@ interface AdminPanelProps {
   onClose: () => void
 }
 
-const ADMIN_PASSWORD = "admin123"
-
 export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [password, setPassword] = useState('')
@@ -60,6 +62,17 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
   const [showAddProduct, setShowAddProduct] = useState(false)
   const [showAddCategory, setShowAddCategory] = useState(false)
   const [showAddCustomer, setShowAddCustomer] = useState(false)
+  
+  // Reset password states
+  const [showResetPassword, setShowResetPassword] = useState(false)
+  const [resetStep, setResetStep] = useState<'email' | 'code' | 'newpass'>('email')
+  const [resetEmail, setResetEmail] = useState('')
+  const [resetCode, setResetCode] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [resetLoading, setResetLoading] = useState(false)
+  const [resetError, setResetError] = useState('')
+  const [resetSuccess, setResetSuccess] = useState('')
 
   const {
     products,
@@ -73,7 +86,9 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     addCustomer,
     orders,
     updateOrderStatus,
-    setIsAdmin
+    setIsAdmin,
+    adminPassword,
+    setAdminPassword
   } = useStore()
 
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
@@ -109,13 +124,111 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     setIsLoading(true)
     setError('')
     await new Promise(resolve => setTimeout(resolve, 700))
-    if (password === ADMIN_PASSWORD) {
+    if (password === adminPassword) {
       setIsAuthenticated(true)
       setPassword('')
     } else {
       setError('Senha incorreta. Tente novamente.')
     }
     setIsLoading(false)
+  }
+
+  // Reset password functions
+  const handleSendCode = async () => {
+    if (!resetEmail.trim()) {
+      setResetError('Digite seu email')
+      return
+    }
+    setResetLoading(true)
+    setResetError('')
+    
+    try {
+      const response = await fetch('/api/send-reset-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: resetEmail, action: 'send' })
+      })
+      
+      const data = await response.json()
+      
+      if (data.success) {
+        setResetStep('code')
+        setResetSuccess('Codigo enviado para seu email!')
+      } else {
+        setResetError(data.error || 'Erro ao enviar codigo')
+      }
+    } catch {
+      setResetError('Erro de conexao. Tente novamente.')
+    }
+    
+    setResetLoading(false)
+  }
+
+  const handleVerifyCode = async () => {
+    if (resetCode.length !== 6) {
+      setResetError('Digite o codigo de 6 digitos')
+      return
+    }
+    setResetLoading(true)
+    setResetError('')
+    
+    try {
+      const response = await fetch('/api/send-reset-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: resetEmail, action: 'verify', code: resetCode })
+      })
+      
+      const data = await response.json()
+      
+      if (data.success) {
+        setResetStep('newpass')
+        setResetSuccess('Codigo verificado! Digite sua nova senha.')
+      } else {
+        setResetError(data.error || 'Codigo invalido')
+      }
+    } catch {
+      setResetError('Erro de conexao. Tente novamente.')
+    }
+    
+    setResetLoading(false)
+  }
+
+  const handleChangePassword = () => {
+    if (newPassword.length < 4) {
+      setResetError('Senha deve ter pelo menos 4 caracteres')
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setResetError('As senhas nao coincidem')
+      return
+    }
+    
+    setAdminPassword(newPassword)
+    setResetSuccess('Senha alterada com sucesso!')
+    
+    // Reset all states after 2 seconds
+    setTimeout(() => {
+      setShowResetPassword(false)
+      setResetStep('email')
+      setResetEmail('')
+      setResetCode('')
+      setNewPassword('')
+      setConfirmPassword('')
+      setResetError('')
+      setResetSuccess('')
+    }, 2000)
+  }
+
+  const resetPasswordFlow = () => {
+    setShowResetPassword(false)
+    setResetStep('email')
+    setResetEmail('')
+    setResetCode('')
+    setNewPassword('')
+    setConfirmPassword('')
+    setResetError('')
+    setResetSuccess('')
   }
 
   const handleLogout = () => {
@@ -349,9 +462,156 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                             "Acessar Painel"
                           )}
                         </Button>
+
+                        <button
+                          onClick={() => setShowResetPassword(true)}
+                          className="w-full text-center text-sm text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          Esqueci minha senha
+                        </button>
                       </div>
                     </CardContent>
                   </Card>
+
+                  {/* Reset Password Modal */}
+                  <AnimatePresence>
+                    {showResetPassword && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 20 }}
+                        className="absolute inset-x-4 top-1/2 -translate-y-1/2 z-20"
+                      >
+                        <Card className="border-border/30 bg-card/95 backdrop-blur-xl shadow-2xl">
+                          <CardContent className="p-6">
+                            <div className="flex items-center justify-between mb-6">
+                              <div className="flex items-center gap-3">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                                  <Key className="h-5 w-5 text-primary" />
+                                </div>
+                                <div>
+                                  <h3 className="font-semibold text-foreground">Recuperar Senha</h3>
+                                  <p className="text-xs text-muted-foreground">
+                                    {resetStep === 'email' && 'Digite seu email'}
+                                    {resetStep === 'code' && 'Digite o codigo recebido'}
+                                    {resetStep === 'newpass' && 'Crie uma nova senha'}
+                                  </p>
+                                </div>
+                              </div>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={resetPasswordFlow}
+                                className="text-muted-foreground"
+                              >
+                                <X className="h-4 w-4" />
+                              </Button>
+                            </div>
+
+                            <div className="space-y-4">
+                              {resetStep === 'email' && (
+                                <div>
+                                  <Label className="text-sm">Email do proprietario</Label>
+                                  <div className="relative mt-2">
+                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                    <Input
+                                      type="email"
+                                      value={resetEmail}
+                                      onChange={(e) => { setResetEmail(e.target.value); setResetError('') }}
+                                      placeholder="seu@email.com"
+                                      className="pl-10"
+                                    />
+                                  </div>
+                                </div>
+                              )}
+
+                              {resetStep === 'code' && (
+                                <div>
+                                  <Label className="text-sm">Codigo de 6 digitos</Label>
+                                  <Input
+                                    type="text"
+                                    value={resetCode}
+                                    onChange={(e) => { setResetCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setResetError('') }}
+                                    placeholder="000000"
+                                    className="mt-2 text-center text-2xl tracking-[0.5em] font-mono"
+                                    maxLength={6}
+                                  />
+                                </div>
+                              )}
+
+                              {resetStep === 'newpass' && (
+                                <>
+                                  <div>
+                                    <Label className="text-sm">Nova senha</Label>
+                                    <Input
+                                      type="password"
+                                      value={newPassword}
+                                      onChange={(e) => { setNewPassword(e.target.value); setResetError('') }}
+                                      placeholder="Digite a nova senha"
+                                      className="mt-2"
+                                    />
+                                  </div>
+                                  <div>
+                                    <Label className="text-sm">Confirmar senha</Label>
+                                    <Input
+                                      type="password"
+                                      value={confirmPassword}
+                                      onChange={(e) => { setConfirmPassword(e.target.value); setResetError('') }}
+                                      placeholder="Confirme a nova senha"
+                                      className="mt-2"
+                                    />
+                                  </div>
+                                </>
+                              )}
+
+                              {resetError && (
+                                <div className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+                                  <AlertCircle className="h-4 w-4 shrink-0" />
+                                  {resetError}
+                                </div>
+                              )}
+
+                              {resetSuccess && (
+                                <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-400">
+                                  <Check className="h-4 w-4 shrink-0" />
+                                  {resetSuccess}
+                                </div>
+                              )}
+
+                              <Button
+                                onClick={() => {
+                                  if (resetStep === 'email') handleSendCode()
+                                  else if (resetStep === 'code') handleVerifyCode()
+                                  else handleChangePassword()
+                                }}
+                                disabled={resetLoading}
+                                className="w-full gap-2"
+                              >
+                                {resetLoading ? (
+                                  <RefreshCw className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  <>
+                                    {resetStep === 'email' && 'Enviar Codigo'}
+                                    {resetStep === 'code' && 'Verificar Codigo'}
+                                    {resetStep === 'newpass' && 'Alterar Senha'}
+                                  </>
+                                )}
+                              </Button>
+
+                              {resetStep === 'code' && (
+                                <button
+                                  onClick={() => setResetStep('email')}
+                                  className="w-full text-center text-sm text-muted-foreground hover:text-foreground"
+                                >
+                                  Voltar
+                                </button>
+                              )}
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </motion.div>
               </div>
             ) : (
@@ -394,7 +654,7 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
 
                 {/* Tabs */}
                 <Tabs defaultValue="pedidos" className="flex flex-1 flex-col overflow-hidden">
-                  <TabsList className="mx-4 mt-3 grid w-auto grid-cols-4 bg-secondary/50">
+                  <TabsList className="mx-4 mt-3 grid w-auto grid-cols-5 bg-secondary/50">
                     <TabsTrigger value="pedidos" className="gap-1.5 text-xs sm:text-sm">
                       <ShoppingBag className="h-4 w-4" />
                       <span className="hidden sm:inline">Pedidos</span>
@@ -410,6 +670,10 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                     <TabsTrigger value="clientes" className="gap-1.5 text-xs sm:text-sm">
                       <Users className="h-4 w-4" />
                       <span className="hidden sm:inline">Clientes</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="config" className="gap-1.5 text-xs sm:text-sm">
+                      <Settings className="h-4 w-4" />
+                      <span className="hidden sm:inline">Config</span>
                     </TabsTrigger>
                   </TabsList>
 
@@ -907,6 +1171,68 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                         ))
                       )}
                     </div>
+                  </TabsContent>
+
+                  {/* Config Tab */}
+                  <TabsContent value="config" className="flex-1 overflow-y-auto p-4 mt-0">
+                    <Card className="border-border/50">
+                      <CardContent className="p-6">
+                        <div className="flex items-center gap-3 mb-6">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                            <Key className="h-6 w-6 text-primary" />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-foreground">Alterar Senha</h3>
+                            <p className="text-sm text-muted-foreground">Atualize sua senha de acesso ao painel</p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-4">
+                          <div>
+                            <Label className="text-sm">Nova Senha</Label>
+                            <Input
+                              type="password"
+                              value={newPassword}
+                              onChange={(e) => { setNewPassword(e.target.value); setResetError('') }}
+                              placeholder="Digite a nova senha"
+                              className="mt-2"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-sm">Confirmar Nova Senha</Label>
+                            <Input
+                              type="password"
+                              value={confirmPassword}
+                              onChange={(e) => { setConfirmPassword(e.target.value); setResetError('') }}
+                              placeholder="Confirme a nova senha"
+                              className="mt-2"
+                            />
+                          </div>
+
+                          {resetError && (
+                            <div className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+                              <AlertCircle className="h-4 w-4 shrink-0" />
+                              {resetError}
+                            </div>
+                          )}
+
+                          {resetSuccess && (
+                            <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-400">
+                              <Check className="h-4 w-4 shrink-0" />
+                              {resetSuccess}
+                            </div>
+                          )}
+
+                          <Button
+                            onClick={handleChangePassword}
+                            className="w-full gap-2"
+                          >
+                            <Key className="h-4 w-4" />
+                            Salvar Nova Senha
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
                   </TabsContent>
                 </Tabs>
               </div>
