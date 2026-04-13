@@ -30,7 +30,7 @@ type OrderType = 'delivery' | 'pickup' | 'local'
 type PaymentMethod = 'cash' | 'card' | 'pix'
 
 export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
-  const { cart, cartTotal, clearCart, addOrder, addCustomer } = useStore()
+  const { cart, cartTotal, clearCart, addOrder, addCustomer, whatsappNumber } = useStore()
   
   const [step, setStep] = useState(1)
   const [orderType, setOrderType] = useState<OrderType>('delivery')
@@ -124,7 +124,7 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
 
   const handleSendWhatsApp = () => {
     const message = buildWhatsAppMessage()
-    const whatsappNumber = '5517997853416'
+    // Usa o numero do store
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
     
     // Limpa carrinho e fecha modal antes de redirecionar

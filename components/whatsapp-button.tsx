@@ -2,10 +2,12 @@
 
 import { motion } from 'framer-motion'
 import { MessageCircle } from 'lucide-react'
+import { useStore } from '@/lib/store'
 
 export function WhatsAppButton() {
+  const { whatsappNumber } = useStore()
+  
   const handleClick = () => {
-    const whatsappNumber = '5517997853416'
     const message = 'Ola! Gostaria de fazer um pedido.'
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
     window.location.href = whatsappUrl

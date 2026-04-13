@@ -75,6 +75,10 @@ interface StoreContextType {
   setIsAdmin: (value: boolean) => void
   adminPassword: string
   setAdminPassword: (password: string) => void
+  
+  // Config
+  whatsappNumber: string
+  setWhatsappNumber: (number: string) => void
 }
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined)
@@ -178,6 +182,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([])
   const [isAdmin, setIsAdmin] = useState(false)
   const [adminPassword, setAdminPassword] = useState('admin123')
+  const [whatsappNumber, setWhatsappNumber] = useState('5517997853416')
 
   const addProduct = useCallback((product: Product) => {
     setProducts(prev => [...prev, product])
@@ -275,6 +280,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setIsAdmin,
       adminPassword,
       setAdminPassword,
+      whatsappNumber,
+      setWhatsappNumber,
     }}>
       {children}
     </StoreContext.Provider>

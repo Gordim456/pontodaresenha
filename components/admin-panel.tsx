@@ -72,6 +72,10 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
   const [resetLoading, setResetLoading] = useState(false)
   const [resetError, setResetError] = useState('')
   const [resetSuccess, setResetSuccess] = useState('')
+  
+  // WhatsApp edit state
+  const [editWhatsapp, setEditWhatsapp] = useState('')
+  const [whatsappSaved, setWhatsappSaved] = useState(false)
 
   const {
     products,
@@ -87,7 +91,9 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     updateOrderStatus,
     setIsAdmin,
     adminPassword,
-    setAdminPassword
+    setAdminPassword,
+    whatsappNumber,
+    setWhatsappNumber
   } = useStore()
 
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
@@ -1186,7 +1192,7 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                             </div>
                             <div className="space-y-1.5">
                               <Label className="text-xs text-muted-foreground">WhatsApp</Label>
-                              <p className="font-medium">(17) 99785-3416</p>
+                              <p className="font-medium">{whatsappNumber.replace(/^55(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3')}</p>
                             </div>
                             <div className="space-y-1.5">
                               <Label className="text-xs text-muted-foreground">Status</Label>
@@ -1228,6 +1234,67 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                               <p className="text-2xl font-bold text-amber-500">{orders.length}</p>
                               <p className="text-xs text-muted-foreground">Pedidos</p>
                             </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* WhatsApp */}
+                      <Card className="border-border/50">
+                        <CardContent className="p-5">
+                          <div className="flex items-center gap-3 mb-5">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-500/10">
+                              <Phone className="h-5 w-5 text-green-500" />
+                            </div>
+                            <div>
+                              <h3 className="font-semibold text-foreground">WhatsApp para Pedidos</h3>
+                              <p className="text-xs text-muted-foreground">Numero que recebera os pedidos</p>
+                            </div>
+                          </div>
+
+                          <div className="space-y-3">
+                            <div>
+                              <Label className="text-xs text-muted-foreground">Numero atual</Label>
+                              <p className="font-medium text-sm mt-1">
+                                {whatsappNumber.replace(/^55(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3')}
+                              </p>
+                            </div>
+                            <div>
+                              <Label className="text-xs text-muted-foreground">Novo numero (apenas numeros com DDD)</Label>
+                              <Input
+                                type="tel"
+                                value={editWhatsapp}
+                                onChange={(e) => { 
+                                  setEditWhatsapp(e.target.value.replace(/\D/g, ''))
+                                  setWhatsappSaved(false)
+                                }}
+                                placeholder="5517999999999"
+                                className="mt-1.5"
+                                maxLength={13}
+                              />
+                              <p className="text-[10px] text-muted-foreground mt-1">Ex: 5517997853416 (55 + DDD + numero)</p>
+                            </div>
+
+                            {whatsappSaved && (
+                              <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 p-2.5 text-sm text-emerald-400">
+                                <Check className="h-4 w-4 shrink-0" />
+                                WhatsApp atualizado com sucesso!
+                              </div>
+                            )}
+
+                            <Button
+                              onClick={() => {
+                                if (editWhatsapp.length >= 12) {
+                                  setWhatsappNumber(editWhatsapp)
+                                  setWhatsappSaved(true)
+                                  setEditWhatsapp('')
+                                }
+                              }}
+                              className="w-full gap-2"
+                              disabled={editWhatsapp.length < 12}
+                            >
+                              <Phone className="h-4 w-4" />
+                              Salvar WhatsApp
+                            </Button>
                           </div>
                         </CardContent>
                       </Card>
