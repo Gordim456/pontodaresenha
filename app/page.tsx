@@ -23,6 +23,9 @@ function CatalogContent() {
   const [isAdminOpen, setIsAdminOpen] = useState(false)
 
   useEffect(() => {
+    // Sempre rolar para o topo quando a pagina carregar
+    window.scrollTo(0, 0)
+    
     const timer = setTimeout(() => {
       setIsLoading(false)
     }, 2500)
