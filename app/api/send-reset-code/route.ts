@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
-// Email fixo do proprietario
-const OWNER_EMAIL = 'gustavovidotte159@gmail.com'
+// Email fixo do proprietario (deve ser o email verificado no Resend)
+const OWNER_EMAIL = 'contato.gvsoftware@gmail.com'
 
 // Armazena codigos temporarios em memoria (em producao, usar banco de dados)
 const resetCodes = new Map<string, { code: string; expires: number }>()
