@@ -126,7 +126,16 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
     const message = buildWhatsAppMessage()
     const whatsappNumber = '5517997853416'
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
-    window.open(whatsappUrl, '_blank')
+    
+    // Limpa carrinho e fecha modal antes de redirecionar
+    clearCart()
+    onClose()
+    setStep(1)
+    setFormData({ name: '', phone: '', address: '', addressComplement: '' })
+    setCashAmount('')
+    
+    // Redireciona diretamente - funciona melhor em mobile (Android/iOS)
+    window.location.href = whatsappUrl
   }
 
   const handleClose = () => {
