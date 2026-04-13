@@ -13,6 +13,7 @@ import { CheckoutModal } from '@/components/checkout-modal'
 import { WhatsAppButton } from '@/components/whatsapp-button'
 import { AdminPanel } from '@/components/admin-panel'
 import { LocationSection } from '@/components/location-section'
+import { HeroSection } from '@/components/hero-section'
 
 function CatalogContent() {
   const [isLoading, setIsLoading] = useState(true)
@@ -44,12 +45,16 @@ function CatalogContent() {
       </AnimatePresence>
 
       <div className="min-h-screen bg-background">
+        {/* Hero Section - full screen intro */}
+        <HeroSection />
+
+        {/* Sticky Header - appears after scrolling past hero */}
         <Header 
           onCartClick={() => setIsCartOpen(true)} 
           onLogoDoubleClick={handleAdminOpen}
         />
         
-        <main className="mx-auto max-w-[1600px] px-4 pt-6 pb-10 lg:px-8 lg:pt-10 lg:pb-16">
+        <main id="menu" className="mx-auto max-w-[1600px] px-4 pt-6 pb-10 lg:px-8 lg:pt-10 lg:pb-16">
           <CategoryFilter 
             selectedCategory={selectedCategory} 
             onSelectCategory={setSelectedCategory} 
