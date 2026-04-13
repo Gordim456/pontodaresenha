@@ -13,96 +13,90 @@ export function HeroSection() {
   }
 
   return (
-    <section className="relative h-[100dvh] w-full overflow-hidden">
+    <section className="relative h-[70vh] sm:h-[80vh] w-full overflow-hidden">
       {/* Background image with blur */}
       <div className="absolute inset-0">
         <Image
           src="/hero-bg.jpg"
           alt="Ambiente do bar"
           fill
-          className="object-cover"
+          className="object-cover blur-[2px] scale-105"
           priority
         />
-        {/* Blur overlay */}
-        <div className="absolute inset-0 backdrop-blur-sm bg-black/50" />
+        {/* Dark overlay */}
+        <div className="absolute inset-0 bg-black/60" />
         {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/70" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-background" />
       </div>
 
       {/* Content */}
       <div className="relative z-10 flex h-full flex-col items-center justify-center px-4">
-        {/* Logo */}
+        {/* Logo container with glow */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
+          initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="relative mb-6"
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="relative"
         >
-          {/* Glow behind logo */}
+          {/* Outer glow ring */}
           <motion.div
-            className="absolute inset-0 rounded-full bg-primary/30 blur-3xl"
-            animate={{ opacity: [0.3, 0.6, 0.3], scale: [1, 1.2, 1] }}
+            className="absolute -inset-4 rounded-full bg-primary/20 blur-2xl"
+            animate={{ opacity: [0.4, 0.7, 0.4], scale: [1, 1.1, 1] }}
             transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
           />
-          <Image
-            src="/logo.png"
-            alt="Ponto da Resenha"
-            width={180}
-            height={180}
-            className="relative h-36 w-36 sm:h-44 sm:w-44 lg:h-52 lg:w-52 object-contain drop-shadow-2xl"
-          />
+          
+          {/* Logo image - rounded */}
+          <div className="relative h-28 w-28 sm:h-36 sm:w-36 rounded-full overflow-hidden border-4 border-primary/50 shadow-2xl shadow-primary/30">
+            <Image
+              src="/logo.png"
+              alt="Ponto da Resenha"
+              fill
+              className="object-cover"
+            />
+          </div>
         </motion.div>
 
         {/* Title */}
         <motion.h1
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.6 }}
-          className="text-center font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white drop-shadow-lg"
+          transition={{ delay: 0.2, duration: 0.5 }}
+          className="mt-5 text-center font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-white"
         >
           Ponto da Resenha
         </motion.h1>
 
-        {/* Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
+        {/* Subtitle with decorative lines */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 0.6 }}
-          className="mt-2 text-primary text-lg sm:text-xl lg:text-2xl font-semibold tracking-[0.3em] uppercase"
+          transition={{ delay: 0.35, duration: 0.5 }}
+          className="mt-2 flex items-center gap-3"
         >
-          Petiscaria
-        </motion.p>
+          <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/60" />
+          <span className="text-primary text-sm sm:text-base font-semibold tracking-[0.25em] uppercase">
+            Petiscaria
+          </span>
+          <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary/60" />
+        </motion.div>
 
-        {/* Tagline */}
-        <motion.p
+        {/* Scroll indicator */}
+        <motion.button
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.7, duration: 0.6 }}
-          className="mt-6 text-center text-white/80 text-base sm:text-lg max-w-md"
-        >
-          O melhor lugar para a sua resenha
-        </motion.p>
-
-        {/* CTA Button */}
-        <motion.button
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.9, duration: 0.6 }}
+          transition={{ delay: 0.6, duration: 0.5 }}
           onClick={scrollToMenu}
-          className="mt-10 flex flex-col items-center gap-2 text-white/90 hover:text-primary transition-colors"
+          className="absolute bottom-8 flex flex-col items-center gap-1 text-white/70 hover:text-primary transition-colors"
         >
-          <span className="text-sm font-medium tracking-wide uppercase">Ver Cardapio</span>
+          <span className="text-xs font-medium tracking-widest uppercase">Cardapio</span>
           <motion.div
-            animate={{ y: [0, 8, 0] }}
+            animate={{ y: [0, 6, 0] }}
             transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
           >
-            <ChevronDown className="h-6 w-6" />
+            <ChevronDown className="h-5 w-5" />
           </motion.div>
         </motion.button>
       </div>
-
-      {/* Bottom gradient fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent" />
     </section>
   )
 }
