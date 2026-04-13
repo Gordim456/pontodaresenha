@@ -29,7 +29,9 @@ import {
   Mail,
   Key,
   RefreshCw,
-  Settings
+  Settings,
+  Download,
+  Upload
 } from 'lucide-react'
 import { useStore, Product, Order, Customer } from '@/lib/store'
 import { Button } from '@/components/ui/button'
@@ -1445,6 +1447,87 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                               <Key className="h-4 w-4" />
                               Salvar Nova Senha
                             </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Backup e Sincronizacao */}
+                      <Card className="border-border/50">
+                        <CardContent className="p-5">
+                          <div className="flex items-center gap-3 mb-5">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/10">
+                              <Settings className="h-5 w-5 text-blue-500" />
+                            </div>
+                            <div>
+                              <h3 className="font-semibold text-foreground">Sincronizar Configuracoes</h3>
+                              <p className="text-xs text-muted-foreground">Exporte para compartilhar entre dispositivos</p>
+                            </div>
+                          </div>
+
+                          <div className="space-y-3">
+                            <div className="text-xs text-muted-foreground space-y-1 rounded-lg bg-secondary/30 p-2.5">
+                              <p>💡 <strong>Como usar:</strong></p>
+                              <p>1. Clique em "Exportar" para baixar arquivo com as configs</p>
+                              <p>2. Compartilhe o arquivo entre dispositivos (email, cloud, etc)</p>
+                              <p>3. Em outro dispositivo, clique em "Importar" e selecione o arquivo</p>
+                            </div>
+
+                            <div className="flex gap-2">
+                              <Button
+                                onClick={() => {
+                                  const config = {
+                                    adminPassword,
+                                    whatsappNumber,
+                                    deliveryFee,
+                                    exportedAt: new Date().toLocaleString('pt-BR')
+                                  }
+                                  const json = JSON.stringify(config, null, 2)
+                                  const blob = new Blob([json], { type: 'application/json' })
+                                  const url = URL.createObjectURL(blob)
+                                  const a = document.createElement('a')
+                                  a.href = url
+                                  a.download = `ponto-resenha-config-${Date.now()}.json`
+                                  a.click()
+                                  URL.revokeObjectURL(url)
+                                }}
+                                className="flex-1 gap-2"
+                                variant="outline"
+                              >
+                                <Download className="h-4 w-4" />
+                                Exportar
+                              </Button>
+
+                              <Button
+                                onClick={() => {
+                                  const input = document.createElement('input')
+                                  input.type = 'file'
+                                  input.accept = '.json'
+                                  input.onchange = (e) => {
+                                    const file = (e.target as HTMLInputElement).files?.[0]
+                                    if (!file) return
+                                    const reader = new FileReader()
+                                    reader.onload = (event) => {
+                                      try {
+                                        const config = JSON.parse(event.target?.result as string)
+                                        if (config.adminPassword) setAdminPassword(config.adminPassword)
+                                        if (config.whatsappNumber) setWhatsappNumber(config.whatsappNumber)
+                                        if (config.deliveryFee !== undefined) setDeliveryFee(config.deliveryFee)
+                                        alert('Configuracoes importadas com sucesso!')
+                                      } catch {
+                                        alert('Erro ao importar arquivo. Verifique se e um arquivo valido.')
+                                      }
+                                    }
+                                    reader.readAsText(file)
+                                  }
+                                  input.click()
+                                }}
+                                className="flex-1 gap-2"
+                                variant="outline"
+                              >
+                                <Upload className="h-4 w-4" />
+                                Importar
+                              </Button>
+                            </div>
                           </div>
                         </CardContent>
                       </Card>
