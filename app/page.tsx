@@ -14,13 +14,22 @@ import { WhatsAppButton } from '@/components/whatsapp-button'
 import { AdminPanel } from '@/components/admin-panel'
 import { LocationSection } from '@/components/location-section'
 import { HeroSection } from '@/components/hero-section'
+import { WelcomeScreen } from '@/components/welcome-screen'
+import { useStore } from '@/lib/store'
 
 function CatalogContent() {
+  const [showWelcome, setShowWelcome] = useState(true)
   const [isLoading, setIsLoading] = useState(true)
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
   const [isAdminOpen, setIsAdminOpen] = useState(false)
+  const [orderMode, setOrderMode] = useState<'delivery' | 'local'>('delivery')
+
+  const handleWelcomeSelect = (option: 'delivery' | 'local') => {
+    setOrderMode(option)
+    setShowWelcome(false)
+  }
 
   useEffect(() => {
     // Sempre rolar para o topo quando a pagina carregar
@@ -39,6 +48,11 @@ function CatalogContent() {
 
   const handleAdminOpen = () => {
     setIsAdminOpen(true)
+  }
+
+  // Show welcome screen first
+  if (showWelcome) {
+    return <WelcomeScreen onSelectOption={handleWelcomeSelect} />
   }
 
   return (
