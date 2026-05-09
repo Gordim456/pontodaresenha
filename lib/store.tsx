@@ -87,19 +87,19 @@ const StoreContext = createContext<StoreContextType | undefined>(undefined)
 
 const initialProducts: Product[] = [
   // PORCOES
-  { id: '1', name: 'Amendoim', description: 'Porcao de amendoim torrado', price: 20.00, image: '/products/torresmo.jpg', category: 'Porcoes' },
-  { id: '2', name: 'Ovo de Codorna', description: 'Porcao de ovos de codorna', price: 16.00, image: '/products/tabua-frios.jpg', category: 'Porcoes' },
-  { id: '3', name: 'Azeitona', description: 'Porcao de azeitonas', price: 13.00, image: '/products/tabua-frios.jpg', category: 'Porcoes' },
+  { id: '1', name: 'Amendoim', description: 'Porcao de amendoim torrado', price: 20.00, image: '/products/amendoim.jpg', category: 'Porcoes' },
+  { id: '2', name: 'Ovo de Codorna', description: 'Porcao de ovos de codorna', price: 16.00, image: '/products/ovo-codorna.jpg', category: 'Porcoes' },
+  { id: '3', name: 'Azeitona', description: 'Porcao de azeitonas', price: 13.00, image: '/products/azeitona.jpg', category: 'Porcoes' },
   { id: '4', name: 'Torresmo', description: 'Torresmo crocante', price: 35.00, image: '/products/torresmo.jpg', category: 'Porcoes' },
   { id: '5', name: 'Tabua de Frios', description: 'Selecao de frios e queijos', price: 55.00, image: '/products/tabua-frios.jpg', category: 'Porcoes' },
-  { id: '6', name: 'Batata Individual', description: 'Porcao individual de batata frita', price: 8.00, image: '/products/porcao-batata.jpg', category: 'Porcoes' },
-  { id: '7', name: 'Batata Simples P', description: 'Batata frita - Pequena', price: 22.00, image: '/products/porcao-batata.jpg', category: 'Porcoes' },
-  { id: '8', name: 'Batata Simples G', description: 'Batata frita - Grande', price: 30.00, image: '/products/porcao-batata.jpg', category: 'Porcoes' },
-  { id: '9', name: 'Batata Cheddar Bacon P', description: 'Batata com cheddar e bacon - Pequena', price: 30.00, image: '/products/porcao-batata.jpg', category: 'Porcoes' },
-  { id: '10', name: 'Batata Cheddar Bacon G', description: 'Batata com cheddar e bacon - Grande', price: 39.00, image: '/products/porcao-batata.jpg', category: 'Porcoes' },
-  { id: '11', name: 'Batata Completa P', description: 'Batata completa - Pequena', price: 34.00, image: '/products/porcao-batata.jpg', category: 'Porcoes' },
-  { id: '12', name: 'Batata Completa G', description: 'Batata completa - Grande', price: 42.00, image: '/products/porcao-batata.jpg', category: 'Porcoes' },
-  { id: '13', name: 'Anel de Cebola', description: 'Aneis de cebola empanados', price: 27.00, image: '/products/cebola.jpg', category: 'Porcoes' },
+  { id: '6', name: 'Batata Individual', description: 'Porcao individual de batata frita', price: 8.00, image: '/products/batata-frita.jpg', category: 'Porcoes' },
+  { id: '7', name: 'Batata Simples P', description: 'Batata frita - Pequena', price: 22.00, image: '/products/batata-frita.jpg', category: 'Porcoes' },
+  { id: '8', name: 'Batata Simples G', description: 'Batata frita - Grande', price: 30.00, image: '/products/batata-frita.jpg', category: 'Porcoes' },
+  { id: '9', name: 'Batata Cheddar Bacon P', description: 'Batata com cheddar e bacon - Pequena', price: 30.00, image: '/products/batata-cheddar.jpg', category: 'Porcoes' },
+  { id: '10', name: 'Batata Cheddar Bacon G', description: 'Batata com cheddar e bacon - Grande', price: 39.00, image: '/products/batata-cheddar.jpg', category: 'Porcoes' },
+  { id: '11', name: 'Batata Completa P', description: 'Batata completa - Pequena', price: 34.00, image: '/products/batata-cheddar.jpg', category: 'Porcoes' },
+  { id: '12', name: 'Batata Completa G', description: 'Batata completa - Grande', price: 42.00, image: '/products/batata-cheddar.jpg', category: 'Porcoes' },
+  { id: '13', name: 'Anel de Cebola', description: 'Aneis de cebola empanados', price: 27.00, image: '/products/anel-cebola.jpg', category: 'Porcoes' },
   { id: '14', name: 'Mini Pasteis 8un', description: 'Mini pasteis - 8 unidades', price: 26.00, image: '/products/pastel.jpg', category: 'Porcoes' },
   { id: '15', name: 'Mini Pasteis 15un', description: 'Mini pasteis - 15 unidades', price: 40.00, image: '/products/pastel.jpg', category: 'Porcoes' },
   { id: '16', name: 'Quibe', description: 'Porcao de quibe frito', price: 39.00, image: '/products/quibe.jpg', category: 'Porcoes' },
@@ -113,9 +113,9 @@ const initialProducts: Product[] = [
   { id: '24', name: 'Mandioca Frita', description: 'Mandioca frita crocante', price: 26.00, image: '/products/mandioca.jpg', category: 'Porcoes' },
   
   // ACOMPANHAMENTOS
-  { id: '25', name: 'Arroz', description: 'Porcao de arroz branco', price: 12.00, image: '/products/tabua-frios.jpg', category: 'Acompanhamentos' },
-  { id: '26', name: 'Feijao', description: 'Porcao de feijao', price: 12.00, image: '/products/tabua-frios.jpg', category: 'Acompanhamentos' },
-  { id: '27', name: 'Vinagrete', description: 'Porcao de vinagrete', price: 4.00, image: '/products/tabua-frios.jpg', category: 'Acompanhamentos' },
+  { id: '25', name: 'Arroz', description: 'Porcao de arroz branco', price: 12.00, image: '/products/arroz.jpg', category: 'Acompanhamentos' },
+  { id: '26', name: 'Feijao', description: 'Porcao de feijao', price: 12.00, image: '/products/feijao.jpg', category: 'Acompanhamentos' },
+  { id: '27', name: 'Vinagrete', description: 'Porcao de vinagrete', price: 4.00, image: '/products/vinagrete.jpg', category: 'Acompanhamentos' },
   
   // CERVEJAS LATA
   { id: '28', name: 'Skol Lata', description: 'Cerveja Skol lata 350ml', price: 5.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
@@ -143,8 +143,8 @@ const initialProducts: Product[] = [
   { id: '42', name: 'Heineken Long Neck', description: 'Cerveja Heineken long neck', price: 10.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
   
   // AGUA
-  { id: '43', name: 'Agua', description: 'Agua mineral 500ml', price: 2.50, image: '/products/refrigerante.jpg', category: 'Bebidas' },
-  { id: '44', name: 'Agua com Gas', description: 'Agua mineral com gas 500ml', price: 3.00, image: '/products/refrigerante.jpg', category: 'Bebidas' },
+  { id: '43', name: 'Agua', description: 'Agua mineral 500ml', price: 2.50, image: '/products/agua.jpg', category: 'Bebidas' },
+  { id: '44', name: 'Agua com Gas', description: 'Agua mineral com gas 500ml', price: 3.00, image: '/products/agua.jpg', category: 'Bebidas' },
   
   // SUCOS
   { id: '45', name: 'Suco Copo', description: 'Suco natural - copo', price: 10.00, image: '/products/suco.jpg', category: 'Sucos' },
@@ -164,14 +164,14 @@ const initialProducts: Product[] = [
   { id: '53', name: 'Refrigerante Lata', description: 'Refrigerante lata 350ml', price: 5.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
   { id: '54', name: 'Refrigerante 600ml', description: 'Refrigerante garrafa 600ml', price: 8.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
   { id: '55', name: 'Refrigerante 2L', description: 'Refrigerante garrafa 2 litros', price: 10.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
-  { id: '56', name: 'H2O', description: 'H2O 500ml', price: 6.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
+  { id: '56', name: 'H2O', description: 'H2O 500ml', price: 6.00, image: '/products/agua.jpg', category: 'Refrigerantes' },
   
   // COCA-COLA
-  { id: '57', name: 'Coca-Cola Lata', description: 'Coca-Cola lata 350ml', price: 5.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
-  { id: '58', name: 'Coca-Cola 600ml', description: 'Coca-Cola garrafa 600ml', price: 8.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
-  { id: '59', name: 'Coca-Cola 1L', description: 'Coca-Cola garrafa 1 litro', price: 10.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
-  { id: '60', name: 'Coca-Cola 2L', description: 'Coca-Cola garrafa 2 litros', price: 14.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
-  { id: '61', name: 'Coca-Cola 2,5L', description: 'Coca-Cola garrafa 2,5 litros', price: 15.50, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
+  { id: '57', name: 'Coca-Cola Lata', description: 'Coca-Cola lata 350ml', price: 5.00, image: '/products/coca-cola.jpg', category: 'Refrigerantes' },
+  { id: '58', name: 'Coca-Cola 600ml', description: 'Coca-Cola garrafa 600ml', price: 8.00, image: '/products/coca-cola.jpg', category: 'Refrigerantes' },
+  { id: '59', name: 'Coca-Cola 1L', description: 'Coca-Cola garrafa 1 litro', price: 10.00, image: '/products/coca-cola.jpg', category: 'Refrigerantes' },
+  { id: '60', name: 'Coca-Cola 2L', description: 'Coca-Cola garrafa 2 litros', price: 14.00, image: '/products/coca-cola.jpg', category: 'Refrigerantes' },
+  { id: '61', name: 'Coca-Cola 2,5L', description: 'Coca-Cola garrafa 2,5 litros', price: 15.50, image: '/products/coca-cola.jpg', category: 'Refrigerantes' },
 ]
 
 const initialCategories = ['Porcoes', 'Acompanhamentos', 'Cervejas', 'Bebidas', 'Sucos', 'Caipirinhas', 'Doses', 'Refrigerantes']
