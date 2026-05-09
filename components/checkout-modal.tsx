@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { 
   X, 
@@ -24,16 +24,24 @@ import { cn } from '@/lib/utils'
 interface CheckoutModalProps {
   isOpen: boolean
   onClose: () => void
+  defaultOrderType?: 'delivery' | 'local'
 }
 
 type OrderType = 'delivery' | 'pickup' | 'local'
 type PaymentMethod = 'cash' | 'card' | 'pix'
 
-export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
+export function CheckoutModal({ isOpen, onClose, defaultOrderType = 'delivery' }: CheckoutModalProps) {
   const { cart, cartTotal, clearCart, addOrder, addCustomer, whatsappNumber, deliveryFee } = useStore()
   
   const [step, setStep] = useState(1)
-  const [orderType, setOrderType] = useState<OrderType>('delivery')
+  const [orderType, setOrderType] = useState<OrderType>(defaultOrderType)
+  
+  // Sincroniza orderType quando o modal abre ou defaultOrderType muda
+  useEffect(() => {
+    if (isOpen) {
+      setOrderType(defaultOrderType)
+    }
+  }, [isOpen, defaultOrderType])
   
   // Calcula total com taxa de entrega
   const finalTotal = orderType === 'delivery' ? cartTotal + deliveryFee : cartTotal

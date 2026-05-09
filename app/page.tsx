@@ -227,7 +227,8 @@ function CatalogContent() {
 
         <CheckoutModal 
           isOpen={isCheckoutOpen} 
-          onClose={() => setIsCheckoutOpen(false)} 
+          onClose={() => setIsCheckoutOpen(false)}
+          defaultOrderType={orderMode === 'delivery' ? 'delivery' : 'local'}
         />
 
         <AdminPanel 

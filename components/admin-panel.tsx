@@ -755,9 +755,20 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                                   <p className="font-semibold text-foreground">{order.customer.name}</p>
                                   <p className="text-xs text-muted-foreground">{formatDate(order.createdAt)}</p>
                                 </div>
-                                <Badge className={cn("border", getStatusColor(order.status))}>
-                                  {getStatusLabel(order.status)}
-                                </Badge>
+                                <div className="flex items-center gap-2">
+                                  <Badge className={cn("border text-xs", 
+                                    order.orderType === 'delivery' 
+                                      ? "bg-blue-500/10 text-blue-400 border-blue-500/30"
+                                      : order.orderType === 'local'
+                                        ? "bg-purple-500/10 text-purple-400 border-purple-500/30"
+                                        : "bg-cyan-500/10 text-cyan-400 border-cyan-500/30"
+                                  )}>
+                                    {order.orderType === 'delivery' ? 'Entrega' : order.orderType === 'local' ? 'No local' : 'Retirar'}
+                                  </Badge>
+                                  <Badge className={cn("border", getStatusColor(order.status))}>
+                                    {getStatusLabel(order.status)}
+                                  </Badge>
+                                </div>
                               </div>
                               <div className="text-sm text-muted-foreground mb-3">
                                 {order.items.map(item => (
