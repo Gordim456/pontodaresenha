@@ -1,5 +1,7 @@
 import { Pool } from 'pg'
 
+export const SCHEMA = 'ponto_resenha'
+
 const pool = new Pool({
   host: process.env.DB_HOST || '168.231.93.220',
   port: parseInt(process.env.DB_PORT || '5432'),
@@ -15,6 +17,8 @@ const pool = new Pool({
 export async function query(text: string, params?: unknown[]) {
   const client = await pool.connect()
   try {
+    // Definir o schema antes de cada query
+    await client.query(`SET search_path TO ${SCHEMA}`)
     const result = await client.query(text, params)
     return result
   } finally {
