@@ -177,63 +177,151 @@ const initialProducts: Product[] = [
 const initialCategories = ['Porcoes', 'Acompanhamentos', 'Cervejas', 'Bebidas', 'Sucos', 'Caipirinhas', 'Doses', 'Refrigerantes']
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [products, setProducts] = useState<Product[]>(initialProducts)
+  const [products, setProductsState] = useState<Product[]>(initialProducts)
   const [categories, setCategories] = useState<string[]>(initialCategories)
   const [cart, setCart] = useState<CartItem[]>([])
   const [customers, setCustomers] = useState<Customer[]>([])
   const [orders, setOrders] = useState<Order[]>([])
   const [isAdmin, setIsAdmin] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   
-  // Configuracoes persistidas no localStorage
+  // Configuracoes persistidas no banco
   const [adminPassword, setAdminPasswordState] = useState('admin123')
-  const [whatsappNumber, setWhatsappNumberState] = useState('5517997853416')
-  const [deliveryFee, setDeliveryFeeState] = useState(5.00)
+  const [whatsappNumber, setWhatsappNumberState] = useState('')
+  const [deliveryFee, setDeliveryFeeState] = useState(0)
   
-  // Carregar configuracoes do localStorage na inicializacao
+  // Carregar dados do banco na inicializacao
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedPassword = localStorage.getItem('adminPassword')
-      const savedWhatsapp = localStorage.getItem('whatsappNumber')
-      const savedDeliveryFee = localStorage.getItem('deliveryFee')
-      
-      if (savedPassword) setAdminPasswordState(savedPassword)
-      if (savedWhatsapp) setWhatsappNumberState(savedWhatsapp)
-      if (savedDeliveryFee) setDeliveryFeeState(parseFloat(savedDeliveryFee))
+    const loadData = async () => {
+      try {
+        // Carregar produtos
+        const productsRes = await fetch('/api/products')
+        if (productsRes.ok) {
+          const productsData = await productsRes.json()
+          if (productsData.length > 0) {
+            setProductsState(productsData.map((p: { id: number; name: string; description: string; price: string; image: string; category: string }) => ({
+              id: p.id.toString(),
+              name: p.name,
+              description: p.description,
+              price: parseFloat(p.price),
+              image: p.image,
+              category: p.category
+            })))
+          }
+        }
+        
+        // Carregar configuracoes
+        const configRes = await fetch('/api/config')
+        if (configRes.ok) {
+          const config = await configRes.json()
+          if (config.admin_password) setAdminPasswordState(config.admin_password)
+          if (config.whatsapp_number) setWhatsappNumberState(config.whatsapp_number)
+          if (config.delivery_fee) setDeliveryFeeState(parseFloat(config.delivery_fee))
+        }
+        
+        // Carregar pedidos
+        const ordersRes = await fetch('/api/orders')
+        if (ordersRes.ok) {
+          const ordersData = await ordersRes.json()
+          setOrders(ordersData.map((o: { id: number; customer_name: string; customer_phone: string; items: CartItem[]; total: string; order_type: string; payment_method: string; status: string; created_at: string }) => ({
+            id: o.id.toString(),
+            items: o.items,
+            total: parseFloat(o.total),
+            customer: { name: o.customer_name, phone: o.customer_phone },
+            orderType: o.order_type as 'delivery' | 'pickup' | 'local',
+            paymentMethod: o.payment_method as 'cash' | 'card' | 'pix',
+            status: o.status as 'pending' | 'paid' | 'credit',
+            createdAt: new Date(o.created_at)
+          })))
+        }
+      } catch (error) {
+        console.error('[v0] Error loading data from database:', error)
+      } finally {
+        setIsLoading(false)
+      }
     }
+    
+    loadData()
   }, [])
   
-  // Funcoes que salvam no localStorage
-  const setAdminPassword = useCallback((password: string) => {
+  // Funcao para atualizar produtos no estado
+  const setProducts = useCallback((newProducts: Product[]) => {
+    setProductsState(newProducts)
+  }, [])
+  
+  // Funcoes que salvam no banco
+  const setAdminPassword = useCallback(async (password: string) => {
     setAdminPasswordState(password)
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('adminPassword', password)
+    try {
+      await fetch('/api/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: 'admin_password', value: password })
+      })
+    } catch (error) {
+      console.error('[v0] Error saving password:', error)
     }
   }, [])
   
-  const setWhatsappNumber = useCallback((number: string) => {
+  const setWhatsappNumber = useCallback(async (number: string) => {
     setWhatsappNumberState(number)
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('whatsappNumber', number)
+    try {
+      await fetch('/api/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: 'whatsapp_number', value: number })
+      })
+    } catch (error) {
+      console.error('[v0] Error saving whatsapp:', error)
     }
   }, [])
   
-  const setDeliveryFee = useCallback((fee: number) => {
+  const setDeliveryFee = useCallback(async (fee: number) => {
     setDeliveryFeeState(fee)
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('deliveryFee', fee.toString())
+    try {
+      await fetch('/api/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: 'delivery_fee', value: fee.toString() })
+      })
+    } catch (error) {
+      console.error('[v0] Error saving delivery fee:', error)
     }
   }, [])
 
-  const addProduct = useCallback((product: Product) => {
-    setProducts(prev => [...prev, product])
+  const addProduct = useCallback(async (product: Product) => {
+    setProductsState(prev => [...prev, product])
+    try {
+      await fetch('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(product)
+      })
+    } catch (error) {
+      console.error('[v0] Error adding product:', error)
+    }
   }, [])
 
-  const updateProduct = useCallback((product: Product) => {
-    setProducts(prev => prev.map(p => p.id === product.id ? product : p))
+  const updateProduct = useCallback(async (product: Product) => {
+    setProductsState(prev => prev.map(p => p.id === product.id ? product : p))
+    try {
+      await fetch('/api/products', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...product, id: parseInt(product.id) })
+      })
+    } catch (error) {
+      console.error('[v0] Error updating product:', error)
+    }
   }, [])
 
-  const deleteProduct = useCallback((id: string) => {
-    setProducts(prev => prev.filter(p => p.id !== id))
+  const deleteProduct = useCallback(async (id: string) => {
+    setProductsState(prev => prev.filter(p => p.id !== id))
+    try {
+      await fetch(`/api/products?id=${id}`, { method: 'DELETE' })
+    } catch (error) {
+      console.error('[v0] Error deleting product:', error)
+    }
   }, [])
 
   const addCategory = useCallback((category: string) => {
@@ -283,14 +371,41 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCustomers(prev => [...prev, customer])
   }, [])
 
-  const addOrder = useCallback((order: Order) => {
+  const addOrder = useCallback(async (order: Order) => {
     setOrders(prev => [order, ...prev])
+    try {
+      await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer_name: order.customer.name,
+          customer_phone: order.customer.phone,
+          customer_address: '',
+          items: order.items,
+          total: order.total,
+          order_type: order.orderType,
+          payment_method: order.paymentMethod,
+          notes: ''
+        })
+      })
+    } catch (error) {
+      console.error('[v0] Error adding order:', error)
+    }
   }, [])
 
-  const updateOrderStatus = useCallback((id: string, status: Order['status']) => {
+  const updateOrderStatus = useCallback(async (id: string, status: Order['status']) => {
     setOrders(prev => prev.map(order =>
       order.id === id ? { ...order, status } : order
     ))
+    try {
+      await fetch('/api/orders', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: parseInt(id), status })
+      })
+    } catch (error) {
+      console.error('[v0] Error updating order status:', error)
+    }
   }, [])
 
   return (
