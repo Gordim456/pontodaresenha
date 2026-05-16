@@ -35,7 +35,15 @@ export interface Order {
   paymentMethod: 'cash' | 'card' | 'pix'
   cashAmount?: number
   status: 'pending' | 'paid' | 'credit'
+  isFiado?: boolean
   createdAt: Date
+}
+
+export interface RevenueHistory {
+  total_revenue: number
+  total_orders: number
+  total_delivery: number
+  total_dinein: number
 }
 
 interface StoreContextType {
@@ -69,6 +77,13 @@ interface StoreContextType {
   orders: Order[]
   addOrder: (order: Order) => void
   updateOrderStatus: (id: string, status: Order['status']) => void
+  clearTodayOrders: () => Promise<void>
+  markOrderAsFiado: (id: string) => Promise<void>
+  unmarkOrderAsFiado: (id: string) => Promise<void>
+  
+  // Revenue History
+  revenueHistory: RevenueHistory
+  loadRevenueHistory: () => Promise<void>
   
   // Admin
   isAdmin: boolean
@@ -189,6 +204,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [adminPassword, setAdminPasswordState] = useState('admin123')
   const [whatsappNumber, setWhatsappNumberState] = useState('')
   const [deliveryFee, setDeliveryFeeState] = useState(0)
+  const [revenueHistory, setRevenueHistory] = useState<RevenueHistory>({
+    total_revenue: 0,
+    total_orders: 0,
+    total_delivery: 0,
+    total_dinein: 0,
+  })
   
   // Carregar dados do banco na inicializacao
   useEffect(() => {
@@ -223,7 +244,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const ordersRes = await fetch('/api/orders')
         if (ordersRes.ok) {
           const ordersData = await ordersRes.json()
-          setOrders(ordersData.map((o: { id: number; customer_name: string; customer_phone: string; items: CartItem[]; total: string; order_type: string; payment_method: string; status: string; created_at: string }) => ({
+          setOrders(ordersData.map((o: { id: number; customer_name: string; customer_phone: string; items: CartItem[]; total: string; order_type: string; payment_method: string; status: string; created_at: string; is_fiado?: boolean }) => ({
             id: o.id.toString(),
             items: o.items,
             total: parseFloat(o.total),
@@ -231,8 +252,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             orderType: o.order_type as 'delivery' | 'pickup' | 'local',
             paymentMethod: o.payment_method as 'cash' | 'card' | 'pix',
             status: o.status as 'pending' | 'paid' | 'credit',
+            isFiado: o.is_fiado || false,
             createdAt: new Date(o.created_at)
           })))
+        }
+        // Carregar historico de receita
+        const revenueRes = await fetch('/api/revenue-history')
+        if (revenueRes.ok) {
+          const revenueData = await revenueRes.json()
+          setRevenueHistory({
+            total_revenue: parseFloat(revenueData.total_revenue) || 0,
+            total_orders: parseInt(revenueData.total_orders) || 0,
+            total_delivery: parseInt(revenueData.total_delivery) || 0,
+            total_dinein: parseInt(revenueData.total_dinein) || 0,
+          })
         }
       } catch (error) {
         console.error('[v0] Error loading data from database:', error)
@@ -408,6 +441,97 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const loadRevenueHistory = useCallback(async () => {
+    try {
+      const res = await fetch('/api/revenue-history')
+      if (res.ok) {
+        const data = await res.json()
+        setRevenueHistory({
+          total_revenue: parseFloat(data.total_revenue) || 0,
+          total_orders: parseInt(data.total_orders) || 0,
+          total_delivery: parseInt(data.total_delivery) || 0,
+          total_dinein: parseInt(data.total_dinein) || 0,
+        })
+      }
+    } catch (error) {
+      console.error('[v0] Error loading revenue history:', error)
+    }
+  }, [])
+
+  const clearTodayOrders = useCallback(async () => {
+    // Calcular valores dos pedidos de hoje (que nao sao fiados) antes de excluir
+    const today = new Date()
+    const todayOrders = orders.filter(o => {
+      const orderDate = new Date(o.createdAt)
+      return orderDate.toDateString() === today.toDateString() && !o.isFiado
+    })
+    
+    const todayRevenue = todayOrders.reduce((sum, o) => sum + o.total, 0)
+    const todayDelivery = todayOrders.filter(o => o.orderType === 'delivery').length
+    const todayDinein = todayOrders.filter(o => o.orderType === 'local' || o.orderType === 'pickup').length
+    
+    try {
+      // Salvar snapshot da receita no banco antes de excluir
+      if (todayOrders.length > 0) {
+        await fetch('/api/revenue-history', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            total_revenue: todayRevenue,
+            total_orders: todayOrders.length,
+            total_delivery: todayDelivery,
+            total_dinein: todayDinein,
+          })
+        })
+      }
+      
+      // Excluir pedidos de hoje do banco (exceto fiados)
+      await fetch('/api/orders', { method: 'DELETE' })
+      
+      // Remover do estado local (manter fiados)
+      setOrders(prev => prev.filter(o => {
+        const orderDate = new Date(o.createdAt)
+        const isToday = orderDate.toDateString() === today.toDateString()
+        return !isToday || o.isFiado
+      }))
+      
+      // Recarregar historico
+      await loadRevenueHistory()
+    } catch (error) {
+      console.error('[v0] Error clearing orders:', error)
+    }
+  }, [orders, loadRevenueHistory])
+
+  const markOrderAsFiado = useCallback(async (id: string) => {
+    setOrders(prev => prev.map(order =>
+      order.id === id ? { ...order, isFiado: true } : order
+    ))
+    try {
+      await fetch('/api/orders', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: parseInt(id), is_fiado: true })
+      })
+    } catch (error) {
+      console.error('[v0] Error marking order as fiado:', error)
+    }
+  }, [])
+
+  const unmarkOrderAsFiado = useCallback(async (id: string) => {
+    setOrders(prev => prev.map(order =>
+      order.id === id ? { ...order, isFiado: false } : order
+    ))
+    try {
+      await fetch('/api/orders', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: parseInt(id), is_fiado: false })
+      })
+    } catch (error) {
+      console.error('[v0] Error unmarking fiado:', error)
+    }
+  }, [])
+
   return (
     <StoreContext.Provider value={{
       products,
@@ -431,6 +555,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       orders,
       addOrder,
       updateOrderStatus,
+      clearTodayOrders,
+      markOrderAsFiado,
+      unmarkOrderAsFiado,
+      revenueHistory,
+      loadRevenueHistory,
       isAdmin,
       setIsAdmin,
       adminPassword,

@@ -33,7 +33,10 @@ import {
   Download,
   Upload,
   Home,
-  Utensils
+  Utensils,
+  CreditCard,
+  AlertTriangle,
+  Undo2
 } from 'lucide-react'
 import { useStore, Product, Order, Customer } from '@/lib/store'
 import { Button } from '@/components/ui/button'
@@ -84,6 +87,10 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
   // Delivery fee state
   const [editDeliveryFee, setEditDeliveryFee] = useState('')
   const [deliveryFeeSaved, setDeliveryFeeSaved] = useState(false)
+  
+  // Clear orders confirmation state
+  const [showClearConfirm, setShowClearConfirm] = useState(false)
+  const [isClearing, setIsClearing] = useState(false)
 
   const {
     products,
@@ -97,6 +104,10 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     addCustomer,
     orders,
     updateOrderStatus,
+    clearTodayOrders,
+    markOrderAsFiado,
+    unmarkOrderAsFiado,
+    revenueHistory,
     setIsAdmin,
     adminPassword,
     setAdminPassword,
@@ -222,7 +233,6 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     setTimeout(() => {
       setShowResetPassword(false)
       setResetStep('email')
-      setResetEmail('')
       setResetCode('')
       setNewPassword('')
       setConfirmPassword('')
@@ -327,15 +337,27 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     }
   }
 
-  const totalRevenue = orders.filter(o => o.status === 'paid').reduce((acc, o) => acc + o.total, 0)
+  const totalRevenue = orders.filter(o => o.status === 'paid').reduce((acc, o) => acc + o.total, 0) + revenueHistory.total_revenue
   const pendingOrders = orders.filter(o => o.status === 'pending').length
-  const totalCredit = orders.filter(o => o.status === 'credit').reduce((acc, o) => acc + o.total, 0)
+  const totalCredit = orders.filter(o => o.status === 'credit' || o.isFiado).reduce((acc, o) => acc + o.total, 0)
   const todayOrders = orders.filter(o => {
     const today = new Date()
     const orderDate = new Date(o.createdAt)
-    return orderDate.toDateString() === today.toDateString()
+    return orderDate.toDateString() === today.toDateString() && !o.isFiado
   })
   const todayRevenue = todayOrders.filter(o => o.status === 'paid').reduce((acc, o) => acc + o.total, 0)
+  const fiadoOrders = orders.filter(o => o.isFiado)
+
+  const handleClearTodayOrders = async () => {
+    setIsClearing(true)
+    await clearTodayOrders()
+    setIsClearing(false)
+    setShowClearConfirm(false)
+  }
+
+  const handleMarkAsFiado = async (orderId: string) => {
+    await markOrderAsFiado(orderId)
+  }
 
   return (
     <AnimatePresence>
@@ -657,10 +679,14 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
 
                 {/* Tabs */}
                 <Tabs defaultValue="pedidos" className="flex flex-1 flex-col overflow-hidden">
-                  <TabsList className="mx-4 mt-3 grid w-auto grid-cols-5 bg-secondary/50">
+                  <TabsList className="mx-4 mt-3 grid w-auto grid-cols-6 bg-secondary/50">
                     <TabsTrigger value="pedidos" className="gap-1.5 text-xs sm:text-sm">
                       <ShoppingBag className="h-4 w-4" />
                       <span className="hidden sm:inline">Pedidos</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="fiados" className="gap-1.5 text-xs sm:text-sm">
+                      <CreditCard className="h-4 w-4" />
+                      <span className="hidden sm:inline">Fiados</span>
                     </TabsTrigger>
                     <TabsTrigger value="produtos" className="gap-1.5 text-xs sm:text-sm">
                       <Package className="h-4 w-4" />
@@ -741,17 +767,81 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                     {/* Orders List */}
                     <div className="mb-4 flex items-center justify-between">
                       <h3 className="font-semibold text-foreground text-lg">Pedidos de Hoje</h3>
-                      <div className="flex items-center gap-2 text-xs">
-                        <span className="flex items-center gap-1 text-blue-400">
-                          <span className="h-2 w-2 rounded-full bg-blue-500" />
-                          Entrega
-                        </span>
-                        <span className="flex items-center gap-1 text-purple-400">
-                          <span className="h-2 w-2 rounded-full bg-purple-500" />
-                          No Local
-                        </span>
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2 text-xs">
+                          <span className="flex items-center gap-1 text-blue-400">
+                            <span className="h-2 w-2 rounded-full bg-blue-500" />
+                            Entrega
+                          </span>
+                          <span className="flex items-center gap-1 text-purple-400">
+                            <span className="h-2 w-2 rounded-full bg-purple-500" />
+                            No Local
+                          </span>
+                        </div>
+                        {todayOrders.length > 0 && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setShowClearConfirm(true)}
+                            className="gap-1.5 border-rose-500/30 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 text-xs"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Limpar
+                          </Button>
+                        )}
                       </div>
                     </div>
+
+                    {/* Clear Orders Confirmation Modal */}
+                    <AnimatePresence>
+                      {showClearConfirm && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="mb-4 overflow-hidden"
+                        >
+                          <Card className="border-rose-500/30 bg-rose-500/5">
+                            <CardContent className="p-4">
+                              <div className="flex items-start gap-3">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-500/10">
+                                  <AlertTriangle className="h-5 w-5 text-rose-400" />
+                                </div>
+                                <div className="flex-1">
+                                  <p className="font-semibold text-rose-400">Excluir pedidos de hoje?</p>
+                                  <p className="text-xs text-muted-foreground mt-1">
+                                    Os valores de receita serao preservados no historico. Pedidos marcados como fiado nao serao excluidos.
+                                  </p>
+                                  <div className="flex gap-2 mt-3">
+                                    <Button
+                                      size="sm"
+                                      onClick={handleClearTodayOrders}
+                                      disabled={isClearing}
+                                      className="gap-1.5 bg-rose-500 text-white hover:bg-rose-600"
+                                    >
+                                      {isClearing ? (
+                                        <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                                      ) : (
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      )}
+                                      {isClearing ? 'Excluindo...' : 'Confirmar'}
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => setShowClearConfirm(false)}
+                                      className="border-border/50"
+                                    >
+                                      Cancelar
+                                    </Button>
+                                  </div>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                     <div className="space-y-4">
                       {todayOrders.length === 0 ? (
                         <Card className="border-dashed border-border/30">
@@ -841,24 +931,159 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                                     <p className="text-xs text-muted-foreground">Total do pedido</p>
                                     <p className="text-xl font-bold text-primary">{formatPrice(order.total)}</p>
                                   </div>
-                                  <Select
-                                    value={order.status}
-                                    onValueChange={(value) => updateOrderStatus(order.id, value as Order['status'])}
-                                  >
-                                    <SelectTrigger className={cn(
-                                      "w-36 h-10 font-medium",
-                                      order.status === 'pending' && "border-amber-500/50 text-amber-400",
-                                      order.status === 'paid' && "border-emerald-500/50 text-emerald-400",
-                                      order.status === 'credit' && "border-rose-500/50 text-rose-400"
-                                    )}>
-                                      <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="pending">Pendente</SelectItem>
-                                      <SelectItem value="paid">Pago</SelectItem>
-                                      <SelectItem value="credit">Fiado</SelectItem>
-                                    </SelectContent>
-                                  </Select>
+                                  <div className="flex items-center gap-2">
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => handleMarkAsFiado(order.id)}
+                                      className="gap-1 border-rose-500/30 text-rose-400 hover:bg-rose-500/10 text-xs h-10"
+                                    >
+                                      <CreditCard className="h-3.5 w-3.5" />
+                                      Fiado
+                                    </Button>
+                                    <Select
+                                      value={order.status}
+                                      onValueChange={(value) => updateOrderStatus(order.id, value as Order['status'])}
+                                    >
+                                      <SelectTrigger className={cn(
+                                        "w-32 h-10 font-medium",
+                                        order.status === 'pending' && "border-amber-500/50 text-amber-400",
+                                        order.status === 'paid' && "border-emerald-500/50 text-emerald-400",
+                                        order.status === 'credit' && "border-rose-500/50 text-rose-400"
+                                      )}>
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="pending">Pendente</SelectItem>
+                                        <SelectItem value="paid">Pago</SelectItem>
+                                        <SelectItem value="credit">Fiado</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))
+                      )}
+                    </div>
+                  </TabsContent>
+
+                  {/* Fiados Tab */}
+                  <TabsContent value="fiados" className="flex-1 overflow-y-auto p-4 mt-0">
+                    {/* Fiados Stats */}
+                    <div className="grid grid-cols-2 gap-3 mb-6">
+                      <Card className="border-rose-500/20 bg-rose-500/5">
+                        <CardContent className="p-4">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-500/10">
+                              <CreditCard className="h-5 w-5 text-rose-400" />
+                            </div>
+                            <div>
+                              <p className="text-xs text-muted-foreground">Total Fiado</p>
+                              <p className="text-lg font-bold text-rose-400">{formatPrice(fiadoOrders.reduce((acc, o) => acc + o.total, 0))}</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                      <Card className="border-amber-500/20 bg-amber-500/5">
+                        <CardContent className="p-4">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10">
+                              <Users className="h-5 w-5 text-amber-400" />
+                            </div>
+                            <div>
+                              <p className="text-xs text-muted-foreground">Pedidos Fiados</p>
+                              <p className="text-lg font-bold text-amber-400">{fiadoOrders.length}</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+
+                    <h3 className="font-semibold text-foreground text-lg mb-4">Pedidos em Fiado</h3>
+                    
+                    <div className="space-y-4">
+                      {fiadoOrders.length === 0 ? (
+                        <Card className="border-dashed border-border/30">
+                          <CardContent className="flex flex-col items-center justify-center py-16">
+                            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted/20">
+                              <CreditCard className="h-8 w-8 text-muted-foreground/40" />
+                            </div>
+                            <p className="text-muted-foreground font-medium">Nenhum pedido fiado</p>
+                            <p className="text-xs text-muted-foreground/60 mt-1">Pedidos marcados como fiado aparecerao aqui</p>
+                          </CardContent>
+                        </Card>
+                      ) : (
+                        fiadoOrders.map(order => (
+                          <Card 
+                            key={order.id} 
+                            className="overflow-hidden border-l-4 border-l-rose-500 bg-gradient-to-r from-rose-500/5 to-transparent transition-all hover:shadow-lg"
+                          >
+                            <CardContent className="p-0">
+                              {/* Fiado Order Header */}
+                              <div className="px-4 py-3 flex items-center justify-between bg-rose-500/10 border-b border-rose-500/20">
+                                <div className="flex items-center gap-3">
+                                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/20">
+                                    <CreditCard className="h-5 w-5 text-rose-400" />
+                                  </div>
+                                  <div>
+                                    <p className="font-bold text-foreground">{order.customer.name}</p>
+                                    <p className="text-xs text-muted-foreground flex items-center gap-1">
+                                      <Clock className="h-3 w-3" />
+                                      {formatDate(order.createdAt)}
+                                    </p>
+                                  </div>
+                                </div>
+                                <Badge className="bg-rose-500 text-white border-0 text-xs font-semibold">
+                                  FIADO
+                                </Badge>
+                              </div>
+
+                              {/* Fiado Order Body */}
+                              <div className="p-4">
+                                <div className="mb-4 space-y-1.5 rounded-lg bg-background/50 p-3">
+                                  <p className="text-xs font-medium text-muted-foreground mb-2">Itens do pedido:</p>
+                                  {order.items.map(item => (
+                                    <div key={item.id} className="flex items-center justify-between text-sm">
+                                      <span className="text-foreground">
+                                        <span className="font-semibold text-primary">{item.quantity}x</span> {item.name}
+                                      </span>
+                                      <span className="text-muted-foreground">
+                                        {formatPrice(item.price * item.quantity)}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+
+                                {/* Fiado Footer */}
+                                <div className="flex items-center justify-between pt-2 border-t border-border/30">
+                                  <div>
+                                    <p className="text-xs text-muted-foreground">Total do pedido</p>
+                                    <p className="text-xl font-bold text-rose-400">{formatPrice(order.total)}</p>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => unmarkOrderAsFiado(order.id)}
+                                      className="gap-1 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 text-xs h-10"
+                                    >
+                                      <Undo2 className="h-3.5 w-3.5" />
+                                      Devolver
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      onClick={() => {
+                                        updateOrderStatus(order.id, 'paid')
+                                        unmarkOrderAsFiado(order.id)
+                                      }}
+                                      className="gap-1 bg-emerald-500 text-white hover:bg-emerald-600 text-xs h-10"
+                                    >
+                                      <Check className="h-3.5 w-3.5" />
+                                      Marcar Pago
+                                    </Button>
+                                  </div>
                                 </div>
                               </div>
                             </CardContent>
