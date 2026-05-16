@@ -25,156 +25,205 @@ export function WelcomeScreen({ onSelectOption }: WelcomeScreenProps) {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#0a0a0a]"
+        className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden"
       >
-        {/* Animated Background Gradient */}
-        <motion.div
-          animate={{ 
-            rotate: 360,
-            scale: [1, 1.2, 1]
-          }}
-          transition={{ 
-            rotate: { duration: 20, repeat: Infinity, ease: "linear" },
-            scale: { duration: 4, repeat: Infinity, ease: "easeInOut" }
-          }}
-          className="absolute h-[800px] w-[800px] rounded-full bg-gradient-to-r from-orange-600/20 via-amber-500/10 to-orange-600/20 blur-[100px]"
-        />
-
-        {/* Floating Particles */}
-        {[...Array(20)].map((_, i) => (
-          <motion.div
-            key={i}
-            initial={{ 
-              x: Math.random() * 400 - 200,
-              y: Math.random() * 400 - 200,
-              scale: 0,
-              opacity: 0
-            }}
-            animate={{ 
-              y: [null, Math.random() * -200 - 100],
-              scale: [0, Math.random() * 0.5 + 0.5, 0],
-              opacity: [0, 0.8, 0]
-            }}
-            transition={{ 
-              duration: 2 + Math.random() * 2,
-              repeat: Infinity,
-              delay: Math.random() * 2,
-              ease: "easeOut"
-            }}
-            className="absolute h-2 w-2 rounded-full bg-orange-500"
+        {/* Background image */}
+        <div className="absolute inset-0">
+          <Image
+            src="/bg-loading.png"
+            alt=""
+            fill
+            className="object-cover blur-sm brightness-50"
+            priority
           />
-        ))}
-
-        {/* Logo with Animated Rings */}
-        <div className="relative mb-8">
-          {/* Outer Ring */}
-          <motion.div
-            animate={{ rotate: 360, scale: [1, 1.1, 1] }}
-            transition={{ 
-              rotate: { duration: 3, repeat: Infinity, ease: "linear" },
-              scale: { duration: 1.5, repeat: Infinity, ease: "easeInOut" }
-            }}
-            className="absolute -inset-8 rounded-full border-2 border-orange-500/30"
-          />
-          
-          {/* Middle Ring with Dashes */}
-          <motion.div
-            animate={{ rotate: -360 }}
-            transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-            className="absolute -inset-5 rounded-full border-2 border-dashed border-orange-500/50"
-          />
-          
-          {/* Inner Glow Ring */}
-          <motion.div
-            animate={{ 
-              boxShadow: [
-                '0 0 30px rgba(251,146,60,0.3)',
-                '0 0 60px rgba(251,146,60,0.6)',
-                '0 0 30px rgba(251,146,60,0.3)'
-              ]
-            }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-            className="absolute -inset-2 rounded-full bg-orange-500/10"
-          />
-          
-          {/* Logo */}
-          <motion.div
-            animate={{ scale: [1, 1.05, 1] }}
-            transition={{ duration: 2, repeat: Infinity }}
-            className="relative h-32 w-32 overflow-hidden rounded-full border-4 border-orange-500 shadow-[0_0_50px_rgba(251,146,60,0.5)]"
-          >
-            <Image
-              src="/logo.png"
-              alt="Ponto da Resenha"
-              fill
-              className="object-cover"
-              priority
-            />
-          </motion.div>
+          {/* Dark overlay for better contrast */}
+          <div className="absolute inset-0 bg-black/60" />
         </div>
 
-        {/* Loading Text */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="text-center"
-        >
-          <h2 className="mb-2 text-2xl font-bold text-white">
-            {selectedOption === 'delivery' ? 'Preparando seu pedido' : 'Bem-vindo ao Ponto'}
-          </h2>
-          <div className="flex items-center justify-center gap-2 text-orange-500">
-            {selectedOption === 'delivery' ? (
-              <motion.div
-                animate={{ x: [0, 10, 0] }}
-                transition={{ duration: 1, repeat: Infinity }}
-              >
-                <Bike className="h-5 w-5" />
-              </motion.div>
-            ) : (
-              <motion.div
-                animate={{ scale: [1, 1.2, 1] }}
-                transition={{ duration: 1, repeat: Infinity }}
-              >
-                <MapPin className="h-5 w-5" />
-              </motion.div>
-            )}
-            <span className="text-sm font-medium">
-              {selectedOption === 'delivery' ? 'Modo Entrega' : 'Modo Presencial'}
-            </span>
-          </div>
-        </motion.div>
-
-        {/* Progress Bar */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="mt-8 h-1 w-48 overflow-hidden rounded-full bg-white/10"
-        >
+        {/* Animated glow circles */}
+        <div className="absolute inset-0 overflow-hidden">
           <motion.div
-            initial={{ x: '-100%' }}
-            animate={{ x: '100%' }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-            className="h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-orange-500 to-transparent"
+            className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-500/20 blur-3xl"
+            animate={{
+              scale: [1, 1.2, 1],
+              opacity: [0.3, 0.5, 0.3],
+            }}
+            transition={{
+              duration: 3,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
           />
+          <motion.div
+            className="absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-500/20 blur-2xl"
+            animate={{
+              scale: [1.2, 1, 1.2],
+              opacity: [0.2, 0.4, 0.2],
+            }}
+            transition={{
+              duration: 2.5,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+          />
+        </div>
+
+        {/* Main content */}
+        <motion.div
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="relative z-10 flex flex-col items-center"
+        >
+          {/* Logo with glow effect */}
+          <motion.div
+            animate={{ 
+              y: [0, -12, 0],
+            }}
+            transition={{ 
+              duration: 2.5,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+            className="relative mb-8"
+          >
+            {/* Outer glow ring */}
+            <motion.div
+              className="absolute -inset-4 rounded-full bg-orange-500/40 blur-xl"
+              animate={{
+                scale: [1, 1.2, 1],
+                opacity: [0.4, 0.7, 0.4]
+              }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+            />
+            
+            {/* Inner glow */}
+            <motion.div
+              className="absolute -inset-2 rounded-full bg-amber-400/30 blur-lg"
+              animate={{
+                scale: [1.1, 1, 1.1],
+                opacity: [0.3, 0.5, 0.3]
+              }}
+              transition={{
+                duration: 1.8,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+            />
+            
+            {/* Logo image */}
+            <div className="relative">
+              <Image
+                src="/logo.png"
+                alt="Ponto da Resenha"
+                width={140}
+                height={140}
+                className="h-36 w-36 rounded-full border-4 border-orange-500/80 shadow-2xl shadow-orange-500/40 object-cover"
+                priority
+              />
+              {/* Shine effect */}
+              <motion.div
+                className="absolute inset-0 rounded-full bg-gradient-to-tr from-transparent via-white/20 to-transparent"
+                animate={{
+                  opacity: [0, 0.5, 0],
+                  rotate: [0, 180, 360]
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: "linear"
+                }}
+              />
+            </div>
+          </motion.div>
+          
+          {/* Text */}
+          <motion.div 
+            className="flex flex-col items-center gap-2 text-center"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <h2 className="text-2xl font-bold text-white drop-shadow-lg">
+              {selectedOption === 'delivery' ? 'Preparando seu pedido' : 'Bem-vindo ao Ponto'}
+            </h2>
+            <div className="flex items-center justify-center gap-2 text-orange-500">
+              {selectedOption === 'delivery' ? (
+                <motion.div
+                  animate={{ x: [0, 10, 0] }}
+                  transition={{ duration: 1, repeat: Infinity }}
+                >
+                  <Bike className="h-5 w-5" />
+                </motion.div>
+              ) : (
+                <motion.div
+                  animate={{ scale: [1, 1.2, 1] }}
+                  transition={{ duration: 1, repeat: Infinity }}
+                >
+                  <MapPin className="h-5 w-5" />
+                </motion.div>
+              )}
+              <span className="text-sm font-semibold tracking-[0.3em] uppercase drop-shadow-md">
+                {selectedOption === 'delivery' ? 'Modo Entrega' : 'Modo Presencial'}
+              </span>
+            </div>
+          </motion.div>
+          
+          {/* Loading indicator */}
+          <motion.div
+            className="mt-10 flex flex-col items-center gap-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+          >
+            {/* Progress bar */}
+            <div className="relative h-1.5 w-56 overflow-hidden rounded-full bg-white/10 backdrop-blur-sm">
+              <motion.div
+                className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-orange-500 via-amber-400 to-orange-500"
+                initial={{ width: "0%", x: "-100%" }}
+                animate={{ 
+                  width: "50%",
+                  x: ["0%", "200%"]
+                }}
+                transition={{
+                  duration: 1.2,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              />
+            </div>
+
+            <p className="text-sm font-medium text-white/80">
+              Preparando sua resenha...
+            </p>
+          </motion.div>
         </motion.div>
 
-        {/* Loading Dots */}
-        <div className="mt-6 flex gap-2">
-          {[0, 1, 2].map((i) => (
+        {/* Decorative floating particles */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {[...Array(6)].map((_, i) => (
             <motion.div
               key={i}
-              animate={{ 
+              className="absolute h-1 w-1 rounded-full bg-orange-500/60"
+              style={{
+                left: `${15 + i * 15}%`,
+                top: `${20 + (i % 3) * 25}%`,
+              }}
+              animate={{
+                y: [0, -30, 0],
+                opacity: [0.3, 0.8, 0.3],
                 scale: [1, 1.5, 1],
-                opacity: [0.3, 1, 0.3]
               }}
-              transition={{ 
-                duration: 1,
+              transition={{
+                duration: 2 + i * 0.3,
                 repeat: Infinity,
-                delay: i * 0.2
+                delay: i * 0.2,
+                ease: "easeInOut",
               }}
-              className="h-2 w-2 rounded-full bg-orange-500"
             />
           ))}
         </div>
