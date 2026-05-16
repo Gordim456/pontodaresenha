@@ -31,7 +31,9 @@ import {
   RefreshCw,
   Settings,
   Download,
-  Upload
+  Upload,
+  Home,
+  Utensils
 } from 'lucide-react'
 import { useStore, Product, Order, Customer } from '@/lib/store'
 import { Button } from '@/components/ui/button'
@@ -737,48 +739,127 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                     </div>
 
                     {/* Orders List */}
-                    <h3 className="mb-3 font-semibold text-foreground">Pedidos de Hoje</h3>
-                    <div className="space-y-3">
+                    <div className="mb-4 flex items-center justify-between">
+                      <h3 className="font-semibold text-foreground text-lg">Pedidos de Hoje</h3>
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="flex items-center gap-1 text-blue-400">
+                          <span className="h-2 w-2 rounded-full bg-blue-500" />
+                          Entrega
+                        </span>
+                        <span className="flex items-center gap-1 text-purple-400">
+                          <span className="h-2 w-2 rounded-full bg-purple-500" />
+                          No Local
+                        </span>
+                      </div>
+                    </div>
+                    <div className="space-y-4">
                       {todayOrders.length === 0 ? (
-                        <Card className="border-dashed">
-                          <CardContent className="flex flex-col items-center justify-center py-12">
-                            <ShoppingBag className="mb-3 h-12 w-12 text-muted-foreground/30" />
-                            <p className="text-muted-foreground">Nenhum pedido hoje</p>
+                        <Card className="border-dashed border-border/30">
+                          <CardContent className="flex flex-col items-center justify-center py-16">
+                            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted/20">
+                              <ShoppingBag className="h-8 w-8 text-muted-foreground/40" />
+                            </div>
+                            <p className="text-muted-foreground font-medium">Nenhum pedido hoje</p>
+                            <p className="text-xs text-muted-foreground/60 mt-1">Os pedidos aparecerao aqui</p>
                           </CardContent>
                         </Card>
                       ) : (
                         todayOrders.map(order => (
-                          <Card key={order.id} className="border-border/50">
-                            <CardContent className="p-4">
-                              <div className="flex items-start justify-between mb-3">
-                                <div>
-                                  <p className="font-semibold text-foreground">{order.customer.name}</p>
-                                  <p className="text-xs text-muted-foreground">{formatDate(order.createdAt)}</p>
+                          <Card 
+                            key={order.id} 
+                            className={cn(
+                              "overflow-hidden border-l-4 transition-all hover:shadow-lg",
+                              order.orderType === 'delivery' 
+                                ? "border-l-blue-500 bg-gradient-to-r from-blue-500/5 to-transparent"
+                                : "border-l-purple-500 bg-gradient-to-r from-purple-500/5 to-transparent"
+                            )}
+                          >
+                            <CardContent className="p-0">
+                              {/* Order Header */}
+                              <div className={cn(
+                                "px-4 py-3 flex items-center justify-between",
+                                order.orderType === 'delivery' 
+                                  ? "bg-blue-500/10 border-b border-blue-500/20"
+                                  : "bg-purple-500/10 border-b border-purple-500/20"
+                              )}>
+                                <div className="flex items-center gap-3">
+                                  <div className={cn(
+                                    "flex h-10 w-10 items-center justify-center rounded-xl",
+                                    order.orderType === 'delivery' 
+                                      ? "bg-blue-500/20"
+                                      : "bg-purple-500/20"
+                                  )}>
+                                    {order.orderType === 'delivery' ? (
+                                      <Home className="h-5 w-5 text-blue-400" />
+                                    ) : (
+                                      <Utensils className="h-5 w-5 text-purple-400" />
+                                    )}
+                                  </div>
+                                  <div>
+                                    <p className="font-bold text-foreground">{order.customer.name}</p>
+                                    <p className="text-xs text-muted-foreground flex items-center gap-1">
+                                      <Clock className="h-3 w-3" />
+                                      {formatDate(order.createdAt)}
+                                    </p>
+                                  </div>
                                 </div>
-                                <Badge className={cn("border", getStatusColor(order.status))}>
-                                  {getStatusLabel(order.status)}
-                                </Badge>
+                                <div className="flex flex-col items-end gap-1">
+                                  <Badge className={cn(
+                                    "text-xs font-semibold",
+                                    order.orderType === 'delivery' 
+                                      ? "bg-blue-500 text-white border-0"
+                                      : "bg-purple-500 text-white border-0"
+                                  )}>
+                                    {order.orderType === 'delivery' ? 'ENTREGA' : 'NO LOCAL'}
+                                  </Badge>
+                                  <Badge className={cn("border text-xs", getStatusColor(order.status))}>
+                                    {getStatusLabel(order.status)}
+                                  </Badge>
+                                </div>
                               </div>
-                              <div className="text-sm text-muted-foreground mb-3">
-                                {order.items.map(item => (
-                                  <p key={item.id}>{item.quantity}x {item.name}</p>
-                                ))}
-                              </div>
-                              <div className="flex items-center justify-between">
-                                <p className="font-bold text-primary">{formatPrice(order.total)}</p>
-                                <Select
-                                  value={order.status}
-                                  onValueChange={(value) => updateOrderStatus(order.id, value as Order['status'])}
-                                >
-                                  <SelectTrigger className="w-32 h-8 text-xs">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="pending">Pendente</SelectItem>
-                                    <SelectItem value="paid">Pago</SelectItem>
-                                    <SelectItem value="credit">Fiado</SelectItem>
-                                  </SelectContent>
-                                </Select>
+                              
+                              {/* Order Body */}
+                              <div className="p-4">
+                                {/* Items */}
+                                <div className="mb-4 space-y-1.5 rounded-lg bg-background/50 p-3">
+                                  <p className="text-xs font-medium text-muted-foreground mb-2">Itens do pedido:</p>
+                                  {order.items.map(item => (
+                                    <div key={item.id} className="flex items-center justify-between text-sm">
+                                      <span className="text-foreground">
+                                        <span className="font-semibold text-primary">{item.quantity}x</span> {item.name}
+                                      </span>
+                                      <span className="text-muted-foreground">
+                                        {formatPrice(item.price * item.quantity)}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                                
+                                {/* Footer */}
+                                <div className="flex items-center justify-between pt-2 border-t border-border/30">
+                                  <div>
+                                    <p className="text-xs text-muted-foreground">Total do pedido</p>
+                                    <p className="text-xl font-bold text-primary">{formatPrice(order.total)}</p>
+                                  </div>
+                                  <Select
+                                    value={order.status}
+                                    onValueChange={(value) => updateOrderStatus(order.id, value as Order['status'])}
+                                  >
+                                    <SelectTrigger className={cn(
+                                      "w-36 h-10 font-medium",
+                                      order.status === 'pending' && "border-amber-500/50 text-amber-400",
+                                      order.status === 'paid' && "border-emerald-500/50 text-emerald-400",
+                                      order.status === 'credit' && "border-rose-500/50 text-rose-400"
+                                    )}>
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="pending">Pendente</SelectItem>
+                                      <SelectItem value="paid">Pago</SelectItem>
+                                      <SelectItem value="credit">Fiado</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
                               </div>
                             </CardContent>
                           </Card>
