@@ -241,27 +241,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const loadData = async () => {
       try {
-        // Produtos sao carregados dos initialProducts (com variantes)
-        // O banco ainda e usado para produtos adicionados via admin
-        const productsRes = await fetch('/api/products')
-        if (productsRes.ok) {
-          const productsData = await productsRes.json()
-          // Mesclar: usar initialProducts como base e adicionar produtos custom do banco
-          const initialIds = new Set(initialProducts.map(p => p.id))
-          const customProducts = productsData
-            .filter((p: { id: number }) => !initialIds.has(p.id.toString()))
-            .map((p: { id: number; name: string; description: string; price: string; image: string; category: string }) => ({
-              id: p.id.toString(),
-              name: p.name,
-              description: p.description,
-              price: parseFloat(p.price),
-              image: p.image,
-              category: p.category
-            }))
-          if (customProducts.length > 0) {
-            setProductsState([...initialProducts, ...customProducts])
-          }
-        }
+        // Produtos vem dos initialProducts (com variantes consolidadas)
+        // Nao sobrescrever com dados do banco antigo
+        setProductsState(initialProducts)
         
         // Carregar configuracoes
         const configRes = await fetch('/api/config')
