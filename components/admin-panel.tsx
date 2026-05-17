@@ -937,15 +937,6 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                                     <p className="text-xl font-bold text-primary">{formatPrice(order.total)}</p>
                                   </div>
                                   <div className="flex items-center gap-2">
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      onClick={() => handleMarkAsFiado(order.id)}
-                                      className="gap-1 border-rose-500/30 text-rose-400 hover:bg-rose-500/10 text-xs h-10"
-                                    >
-                                      <CreditCard className="h-3.5 w-3.5" />
-                                      Fiado
-                                    </Button>
                                     <Select
                                       value={order.status}
                                       onValueChange={(value) => {
