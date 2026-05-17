@@ -40,10 +40,10 @@ export function CartDrawer({ isOpen, onClose, onCheckout }: CartDrawerProps) {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-md lg:max-w-lg flex-col border-l border-border bg-background shadow-2xl"
+            className="fixed bottom-0 right-0 top-0 z-50 flex h-full w-full max-w-md lg:max-w-lg flex-col overflow-hidden border-l border-border bg-background shadow-2xl"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-border p-4 lg:p-6">
+            <div className="flex shrink-0 items-center justify-between border-b border-border p-4 lg:p-6">
               <div className="flex items-center gap-3 lg:gap-4">
                 <div className="flex h-10 w-10 lg:h-12 lg:w-12 items-center justify-center rounded-full bg-primary/10">
                   <ShoppingBag className="h-5 w-5 lg:h-6 lg:w-6 text-primary" />
@@ -94,7 +94,7 @@ export function CartDrawer({ isOpen, onClose, onCheckout }: CartDrawerProps) {
               </div>
             ) : (
               <>
-                <ScrollArea className="flex-1 p-4 lg:p-6">
+                <ScrollArea className="min-h-0 flex-1 p-4 lg:p-6">
                   <div className="flex flex-col gap-4">
                     <AnimatePresence mode="popLayout">
                       {cart.map((item) => (
@@ -175,7 +175,7 @@ export function CartDrawer({ isOpen, onClose, onCheckout }: CartDrawerProps) {
                 </ScrollArea>
 
                 {/* Footer */}
-                <div className="border-t border-border p-4 lg:p-6 bg-card/50">
+                <div className="shrink-0 border-t border-border p-4 lg:p-6 bg-card/50">
                   <div className="mb-4 lg:mb-6 flex items-center justify-between">
                     <div>
                       <span className="text-sm text-muted-foreground">Total do pedido</span>
