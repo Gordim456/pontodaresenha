@@ -92,6 +92,9 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
   const [showClearConfirm, setShowClearConfirm] = useState(false)
   const [isClearing, setIsClearing] = useState(false)
 
+  // Active tab state
+  const [activeTab, setActiveTab] = useState('pedidos')
+
   const {
     products,
     addProduct,
@@ -357,6 +360,8 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
 
   const handleMarkAsFiado = async (orderId: string) => {
     await markOrderAsFiado(orderId)
+    await updateOrderStatus(orderId, 'credit')
+    setActiveTab('fiados')
   }
 
   return (
@@ -678,7 +683,7 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                 </div>
 
                 {/* Tabs */}
-                <Tabs defaultValue="pedidos" className="flex flex-1 flex-col overflow-hidden">
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-1 flex-col overflow-hidden">
                   <TabsList className="mx-4 mt-3 grid w-auto grid-cols-6 bg-secondary/50">
                     <TabsTrigger value="pedidos" className="gap-1.5 text-xs sm:text-sm">
                       <ShoppingBag className="h-4 w-4" />
@@ -943,7 +948,13 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                                     </Button>
                                     <Select
                                       value={order.status}
-                                      onValueChange={(value) => updateOrderStatus(order.id, value as Order['status'])}
+                                      onValueChange={(value) => {
+                                        if (value === 'credit') {
+                                          handleMarkAsFiado(order.id)
+                                        } else {
+                                          updateOrderStatus(order.id, value as Order['status'])
+                                        }
+                                      }}
                                     >
                                       <SelectTrigger className={cn(
                                         "w-32 h-10 font-medium",
