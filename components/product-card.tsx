@@ -1,10 +1,11 @@
 "use client"
 
 import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { Plus, Check } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Plus, Check, ChevronDown } from 'lucide-react'
 import { useStore, Product } from '@/lib/store'
 import Image from 'next/image'
+import { cn } from '@/lib/utils'
 
 interface ProductCardProps {
   product: Product
@@ -15,6 +16,12 @@ export function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useStore()
   const [imageLoaded, setImageLoaded] = useState(false)
   const [added, setAdded] = useState(false)
+  const [selectedVariant, setSelectedVariant] = useState(0)
+  const [showVariants, setShowVariants] = useState(false)
+
+  const hasVariants = product.variants && product.variants.length > 0
+  const currentPrice = hasVariants ? product.variants![selectedVariant].price : product.price
+  const currentLabel = hasVariants ? product.variants![selectedVariant].label : null
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('pt-BR', {
@@ -24,8 +31,15 @@ export function ProductCard({ product }: ProductCardProps) {
   }
 
   const handleAddToCart = () => {
-    addToCart(product)
+    const cartProduct = {
+      ...product,
+      id: hasVariants ? `${product.id}-${selectedVariant}` : product.id,
+      name: currentLabel ? `${product.name} - ${currentLabel}` : product.name,
+      price: currentPrice,
+    }
+    addToCart(cartProduct)
     setAdded(true)
+    setShowVariants(false)
     setTimeout(() => setAdded(false), 1500)
   }
 
@@ -57,9 +71,18 @@ export function ProductCard({ product }: ProductCardProps) {
         {/* Price badge on image */}
         <div className="absolute bottom-3 left-3">
           <span className="rounded-full bg-black/70 backdrop-blur-sm px-3 py-1.5 text-sm font-bold text-primary">
-            {formatPrice(product.price)}
+            {hasVariants ? `A partir de ${formatPrice(Math.min(...product.variants!.map(v => v.price)))}` : formatPrice(product.price)}
           </span>
         </div>
+
+        {/* Variants badge */}
+        {hasVariants && (
+          <div className="absolute top-3 right-3">
+            <span className="rounded-full bg-primary/90 backdrop-blur-sm px-2.5 py-1 text-[10px] font-bold text-primary-foreground uppercase tracking-wide">
+              {product.variants!.length} opcoes
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Content */}
@@ -71,15 +94,72 @@ export function ProductCard({ product }: ProductCardProps) {
           {product.description}
         </p>
 
+        {/* Variant selector */}
+        {hasVariants && (
+          <div className="mt-2">
+            <button
+              onClick={() => setShowVariants(!showVariants)}
+              className={cn(
+                "flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-all",
+                showVariants
+                  ? "border-primary/50 bg-primary/10 text-primary"
+                  : "border-border/50 bg-secondary/50 text-foreground hover:border-primary/30"
+              )}
+            >
+              <span className="truncate">
+                {currentLabel} - {formatPrice(currentPrice)}
+              </span>
+              <ChevronDown className={cn(
+                "h-3.5 w-3.5 shrink-0 transition-transform",
+                showVariants && "rotate-180"
+              )} />
+            </button>
+
+            <AnimatePresence>
+              {showVariants && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="overflow-hidden"
+                >
+                  <div className="mt-1.5 flex flex-col gap-1">
+                    {product.variants!.map((variant, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => {
+                          setSelectedVariant(idx)
+                          setShowVariants(false)
+                        }}
+                        className={cn(
+                          "flex items-center justify-between rounded-lg px-3 py-2 text-xs transition-all",
+                          selectedVariant === idx
+                            ? "bg-primary/15 text-primary font-semibold"
+                            : "bg-secondary/30 text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                        )}
+                      >
+                        <span>{variant.label}</span>
+                        <span className="font-semibold">{formatPrice(variant.price)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+
         {/* Add button */}
         <motion.button
           onClick={handleAddToCart}
           whileTap={{ scale: 0.95 }}
-          className={`mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-xl font-medium text-sm transition-all ${
+          className={cn(
+            "mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-xl font-medium text-sm transition-all",
             added 
               ? 'bg-green-500 text-white' 
               : 'bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground'
-          }`}
+          )}
         >
           {added ? (
             <>
@@ -89,7 +169,7 @@ export function ProductCard({ product }: ProductCardProps) {
           ) : (
             <>
               <Plus className="h-4 w-4" />
-              <span>Adicionar</span>
+              <span>Adicionar{currentLabel ? ` ${currentLabel}` : ''}</span>
             </>
           )}
         </motion.button>
