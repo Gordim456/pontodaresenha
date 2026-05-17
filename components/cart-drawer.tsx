@@ -97,9 +97,11 @@ export function CartDrawer({ isOpen, onClose, onCheckout }: CartDrawerProps) {
                 <ScrollArea className="min-h-0 flex-1 p-4 lg:p-6">
                   <div className="flex flex-col gap-4">
                     <AnimatePresence mode="popLayout">
-                      {cart.map((item) => (
+                      {cart.map((item) => {
+                        const cartItemId = item.selectedSize ? `${item.id}-${item.selectedSize}` : item.id
+                        return (
                         <motion.div
-                          key={item.id}
+                          key={cartItemId}
                           layout
                           initial={{ opacity: 0, x: 20 }}
                           animate={{ opacity: 1, x: 0 }}
@@ -124,9 +126,14 @@ export function CartDrawer({ isOpen, onClose, onCheckout }: CartDrawerProps) {
                             <div>
                               <h3 className="font-medium text-card-foreground line-clamp-1 lg:text-lg">
                                 {item.name}
+                                {item.selectedSize && (
+                                  <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+                                    ({item.selectedSize})
+                                  </span>
+                                )}
                               </h3>
                               <p className="text-sm lg:text-base text-primary font-semibold">
-                                {formatPrice(item.price)}
+                                {formatPrice(item.unitPrice)}
                               </p>
                             </div>
                             
@@ -136,7 +143,7 @@ export function CartDrawer({ isOpen, onClose, onCheckout }: CartDrawerProps) {
                                   variant="outline"
                                   size="icon"
                                   className="h-8 w-8 lg:h-9 lg:w-9 rounded-full"
-                                  onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                  onClick={() => updateQuantity(cartItemId, item.quantity - 1)}
                                 >
                                   <Minus className="h-3 w-3 lg:h-4 lg:w-4" />
                                 </Button>
@@ -147,7 +154,7 @@ export function CartDrawer({ isOpen, onClose, onCheckout }: CartDrawerProps) {
                                   variant="outline"
                                   size="icon"
                                   className="h-8 w-8 lg:h-9 lg:w-9 rounded-full"
-                                  onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                  onClick={() => updateQuantity(cartItemId, item.quantity + 1)}
                                 >
                                   <Plus className="h-3 w-3 lg:h-4 lg:w-4" />
                                 </Button>
@@ -155,13 +162,13 @@ export function CartDrawer({ isOpen, onClose, onCheckout }: CartDrawerProps) {
                               
                               <div className="flex items-center gap-3">
                                 <span className="hidden sm:block text-sm font-semibold text-foreground">
-                                  {formatPrice(item.price * item.quantity)}
+                                  {formatPrice(item.unitPrice * item.quantity)}
                                 </span>
                                 <Button
                                   variant="ghost"
                                   size="icon"
                                   className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                                  onClick={() => removeFromCart(item.id)}
+                                  onClick={() => removeFromCart(cartItemId)}
                                 >
                                   <Trash2 className="h-4 w-4" />
                                 </Button>
@@ -169,7 +176,8 @@ export function CartDrawer({ isOpen, onClose, onCheckout }: CartDrawerProps) {
                             </div>
                           </div>
                         </motion.div>
-                      ))}
+                        )
+                      })}
                     </AnimatePresence>
                   </div>
                 </ScrollArea>

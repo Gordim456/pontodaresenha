@@ -918,13 +918,14 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                                 {/* Items */}
                                 <div className="mb-4 space-y-1.5 rounded-lg bg-background/50 p-3">
                                   <p className="text-xs font-medium text-muted-foreground mb-2">Itens do pedido:</p>
-                                  {order.items.map(item => (
-                                    <div key={item.id} className="flex items-center justify-between text-sm">
+                                  {order.items.map((item, idx) => (
+                                    <div key={`${item.id}-${item.selectedSize || ''}-${idx}`} className="flex items-center justify-between text-sm">
                                       <span className="text-foreground">
                                         <span className="font-semibold text-primary">{item.quantity}x</span> {item.name}
+                                        {item.selectedSize && <span className="text-xs text-muted-foreground ml-1">({item.selectedSize})</span>}
                                       </span>
                                       <span className="text-muted-foreground">
-                                        {formatPrice(item.price * item.quantity)}
+                                        {formatPrice((item.unitPrice || item.price) * item.quantity)}
                                       </span>
                                     </div>
                                   ))}
@@ -1046,13 +1047,14 @@ export function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                               <div className="p-4">
                                 <div className="mb-4 space-y-1.5 rounded-lg bg-background/50 p-3">
                                   <p className="text-xs font-medium text-muted-foreground mb-2">Itens do pedido:</p>
-                                  {order.items.map(item => (
-                                    <div key={item.id} className="flex items-center justify-between text-sm">
+                                  {order.items.map((item, idx) => (
+                                    <div key={`${item.id}-${item.selectedSize || ''}-${idx}`} className="flex items-center justify-between text-sm">
                                       <span className="text-foreground">
                                         <span className="font-semibold text-primary">{item.quantity}x</span> {item.name}
+                                        {item.selectedSize && <span className="text-xs text-muted-foreground ml-1">({item.selectedSize})</span>}
                                       </span>
                                       <span className="text-muted-foreground">
-                                        {formatPrice(item.price * item.quantity)}
+                                        {formatPrice((item.unitPrice || item.price) * item.quantity)}
                                       </span>
                                     </div>
                                   ))}

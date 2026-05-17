@@ -2,6 +2,11 @@
 
 import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react'
 
+export interface ProductSize {
+  label: string
+  price: number
+}
+
 export interface Product {
   id: string
   name: string
@@ -9,10 +14,13 @@ export interface Product {
   price: number
   image: string
   category: string
+  sizes?: ProductSize[]
 }
 
 export interface CartItem extends Product {
   quantity: number
+  selectedSize?: string
+  unitPrice: number
 }
 
 export interface Customer {
@@ -62,9 +70,9 @@ interface StoreContextType {
   
   // Cart
   cart: CartItem[]
-  addToCart: (product: Product) => void
-  removeFromCart: (id: string) => void
-  updateQuantity: (id: string, quantity: number) => void
+  addToCart: (product: Product, selectedSize?: string) => void
+  removeFromCart: (cartItemId: string) => void
+  updateQuantity: (cartItemId: string, quantity: number) => void
   clearCart: () => void
   cartTotal: number
   cartCount: number
@@ -107,86 +115,55 @@ const initialProducts: Product[] = [
   { id: '3', name: 'Azeitona', description: 'Porcao de azeitonas', price: 13.00, image: '/products/azeitona.jpg', category: 'Porcoes' },
   { id: '4', name: 'Torresmo', description: 'Torresmo crocante', price: 35.00, image: '/products/torresmo.jpg', category: 'Porcoes' },
   { id: '5', name: 'Tabua de Frios', description: 'Selecao de frios e queijos', price: 55.00, image: '/products/tabua-frios.jpg', category: 'Porcoes' },
-  { id: '6', name: 'Batata Individual', description: 'Porcao individual de batata frita', price: 8.00, image: '/products/batata-frita.jpg', category: 'Porcoes' },
-  { id: '7', name: 'Batata Simples P', description: 'Batata frita - Pequena', price: 22.00, image: '/products/batata-frita.jpg', category: 'Porcoes' },
-  { id: '8', name: 'Batata Simples G', description: 'Batata frita - Grande', price: 30.00, image: '/products/batata-frita.jpg', category: 'Porcoes' },
-  { id: '9', name: 'Batata Cheddar Bacon P', description: 'Batata com cheddar e bacon - Pequena', price: 30.00, image: '/products/batata-cheddar.jpg', category: 'Porcoes' },
-  { id: '10', name: 'Batata Cheddar Bacon G', description: 'Batata com cheddar e bacon - Grande', price: 39.00, image: '/products/batata-cheddar.jpg', category: 'Porcoes' },
-  { id: '11', name: 'Batata Completa P', description: 'Batata completa - Pequena', price: 34.00, image: '/products/batata-cheddar.jpg', category: 'Porcoes' },
-  { id: '12', name: 'Batata Completa G', description: 'Batata completa - Grande', price: 42.00, image: '/products/batata-cheddar.jpg', category: 'Porcoes' },
-  { id: '13', name: 'Anel de Cebola', description: 'Aneis de cebola empanados', price: 27.00, image: '/products/anel-cebola.jpg', category: 'Porcoes' },
-  { id: '14', name: 'Mini Pasteis 8un', description: 'Mini pasteis - 8 unidades', price: 26.00, image: '/products/pastel.jpg', category: 'Porcoes' },
-  { id: '15', name: 'Mini Pasteis 15un', description: 'Mini pasteis - 15 unidades', price: 40.00, image: '/products/pastel.jpg', category: 'Porcoes' },
-  { id: '16', name: 'Quibe', description: 'Porcao de quibe frito', price: 39.00, image: '/products/quibe.jpg', category: 'Porcoes' },
-  { id: '17', name: 'Quibe com Catupiry', description: 'Quibe recheado com catupiry', price: 41.00, image: '/products/quibe.jpg', category: 'Porcoes' },
-  { id: '18', name: 'File de Tilapia', description: 'File de tilapia empanado', price: 60.00, image: '/products/tilapia.jpg', category: 'Porcoes' },
-  { id: '19', name: 'Iscas de Frango', description: 'Iscas de frango empanadas', price: 42.00, image: '/products/frango.jpg', category: 'Porcoes' },
-  { id: '20', name: 'Frango a Passarinho', description: 'Frango frito em pedacos', price: 32.00, image: '/products/frango.jpg', category: 'Porcoes' },
-  { id: '21', name: 'Calabresa Acebolada', description: 'Calabresa grelhada com cebola', price: 40.00, image: '/products/calabresa.jpg', category: 'Porcoes' },
-  { id: '22', name: 'Costelinha de Porco', description: 'Costelinha suina assada', price: 45.00, image: '/products/costelinha.jpg', category: 'Porcoes' },
-  { id: '23', name: 'Contra File', description: 'Porcao de contra file grelhado', price: 70.00, image: '/products/contrafile.jpg', category: 'Porcoes' },
-  { id: '24', name: 'Mandioca Frita', description: 'Mandioca frita crocante', price: 26.00, image: '/products/mandioca.jpg', category: 'Porcoes' },
+  { id: '6', name: 'Batata Simples', description: 'Batata frita crocante', price: 8.00, image: '/products/batata-frita.jpg', category: 'Porcoes', sizes: [{ label: 'Individual', price: 8.00 }, { label: 'P', price: 22.00 }, { label: 'G', price: 30.00 }] },
+  { id: '7', name: 'Batata Cheddar Bacon', description: 'Batata com cheddar e bacon', price: 30.00, image: '/products/batata-cheddar.jpg', category: 'Porcoes', sizes: [{ label: 'P', price: 30.00 }, { label: 'G', price: 39.00 }] },
+  { id: '8', name: 'Batata Completa', description: 'Batata completa com todos os acompanhamentos', price: 34.00, image: '/products/batata-cheddar.jpg', category: 'Porcoes', sizes: [{ label: 'P', price: 34.00 }, { label: 'G', price: 42.00 }] },
+  { id: '9', name: 'Anel de Cebola', description: 'Aneis de cebola empanados', price: 27.00, image: '/products/anel-cebola.jpg', category: 'Porcoes' },
+  { id: '10', name: 'Mini Pasteis', description: 'Mini pasteis fritos', price: 26.00, image: '/products/pastel.jpg', category: 'Porcoes', sizes: [{ label: '8 unidades', price: 26.00 }, { label: '15 unidades', price: 40.00 }] },
+  { id: '11', name: 'Quibe', description: 'Porcao de quibe frito', price: 39.00, image: '/products/quibe.jpg', category: 'Porcoes' },
+  { id: '12', name: 'Quibe com Catupiry', description: 'Quibe recheado com catupiry', price: 41.00, image: '/products/quibe.jpg', category: 'Porcoes' },
+  { id: '13', name: 'File de Tilapia', description: 'File de tilapia empanado', price: 60.00, image: '/products/tilapia.jpg', category: 'Porcoes' },
+  { id: '14', name: 'Iscas de Frango', description: 'Iscas de frango empanadas', price: 42.00, image: '/products/frango.jpg', category: 'Porcoes' },
+  { id: '15', name: 'Frango a Passarinho', description: 'Frango frito em pedacos', price: 32.00, image: '/products/frango.jpg', category: 'Porcoes' },
+  { id: '16', name: 'Calabresa Acebolada', description: 'Calabresa grelhada com cebola', price: 40.00, image: '/products/calabresa.jpg', category: 'Porcoes' },
+  { id: '17', name: 'Costelinha de Porco', description: 'Costelinha suina assada', price: 45.00, image: '/products/costelinha.jpg', category: 'Porcoes' },
+  { id: '18', name: 'Contra File', description: 'Porcao de contra file grelhado', price: 70.00, image: '/products/contrafile.jpg', category: 'Porcoes' },
+  { id: '19', name: 'Mandioca Frita', description: 'Mandioca frita crocante', price: 26.00, image: '/products/mandioca.jpg', category: 'Porcoes' },
   
   // ACOMPANHAMENTOS
-  { id: '25', name: 'Arroz', description: 'Porcao de arroz branco', price: 12.00, image: '/products/arroz.jpg', category: 'Acompanhamentos' },
-  { id: '26', name: 'Feijao', description: 'Porcao de feijao', price: 12.00, image: '/products/feijao.jpg', category: 'Acompanhamentos' },
-  { id: '27', name: 'Vinagrete', description: 'Porcao de vinagrete', price: 4.00, image: '/products/vinagrete.jpg', category: 'Acompanhamentos' },
+  { id: '20', name: 'Arroz', description: 'Porcao de arroz branco', price: 12.00, image: '/products/arroz.jpg', category: 'Acompanhamentos' },
+  { id: '21', name: 'Feijao', description: 'Porcao de feijao', price: 12.00, image: '/products/feijao.jpg', category: 'Acompanhamentos' },
+  { id: '22', name: 'Vinagrete', description: 'Porcao de vinagrete', price: 4.00, image: '/products/vinagrete.jpg', category: 'Acompanhamentos' },
   
-  // CERVEJAS LATA
-  { id: '28', name: 'Skol Lata', description: 'Cerveja Skol lata 350ml', price: 5.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
-  { id: '29', name: 'Antartica Lata', description: 'Cerveja Antartica lata 350ml', price: 5.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
-  { id: '30', name: 'Original Lata', description: 'Cerveja Original lata 350ml', price: 5.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
-  { id: '31', name: 'Amstel Lata', description: 'Cerveja Amstel lata 350ml', price: 5.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
-  { id: '32', name: 'Heineken Lata', description: 'Cerveja Heineken lata 350ml', price: 8.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
-  { id: '33', name: 'Budweiser Lata', description: 'Cerveja Budweiser lata 350ml', price: 8.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
-  
-  // ROMARINHO
-  { id: '34', name: 'Skol Romarinho', description: 'Cerveja Skol romarinho', price: 3.50, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
-  { id: '35', name: 'Antartica Romarinho', description: 'Cerveja Antartica romarinho', price: 3.50, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
-  { id: '36', name: 'Original Romarinho', description: 'Cerveja Original romarinho', price: 4.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
-  
-  // 600ML
-  { id: '37', name: 'Skol 600ml', description: 'Cerveja Skol garrafa 600ml', price: 9.50, image: '/products/cerveja-600.jpg', category: 'Cervejas' },
-  { id: '38', name: 'Antartica 600ml', description: 'Cerveja Antartica garrafa 600ml', price: 9.50, image: '/products/cerveja-600.jpg', category: 'Cervejas' },
-  { id: '39', name: 'Original 600ml', description: 'Cerveja Original garrafa 600ml', price: 10.00, image: '/products/cerveja-600.jpg', category: 'Cervejas' },
-  
-  // LITRAO
-  { id: '40', name: 'Skol Litrao', description: 'Cerveja Skol litrao 1L', price: 11.50, image: '/products/cerveja-600.jpg', category: 'Cervejas' },
-  { id: '41', name: 'Antartica Litrao', description: 'Cerveja Antartica litrao 1L', price: 11.50, image: '/products/cerveja-600.jpg', category: 'Cervejas' },
-  
-  // LONG NECK
-  { id: '42', name: 'Heineken Long Neck', description: 'Cerveja Heineken long neck', price: 10.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
+  // CERVEJAS
+  { id: '23', name: 'Skol', description: 'Cerveja Skol', price: 3.50, image: '/products/cerveja-lata.jpg', category: 'Cervejas', sizes: [{ label: 'Romarinho', price: 3.50 }, { label: 'Lata', price: 5.00 }, { label: '600ml', price: 9.50 }, { label: 'Litrao', price: 11.50 }] },
+  { id: '24', name: 'Antartica', description: 'Cerveja Antartica', price: 3.50, image: '/products/cerveja-lata.jpg', category: 'Cervejas', sizes: [{ label: 'Romarinho', price: 3.50 }, { label: 'Lata', price: 5.00 }, { label: '600ml', price: 9.50 }, { label: 'Litrao', price: 11.50 }] },
+  { id: '25', name: 'Original', description: 'Cerveja Original', price: 4.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas', sizes: [{ label: 'Romarinho', price: 4.00 }, { label: 'Lata', price: 5.00 }, { label: '600ml', price: 10.00 }] },
+  { id: '26', name: 'Amstel Lata', description: 'Cerveja Amstel lata 350ml', price: 5.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
+  { id: '27', name: 'Heineken Lata', description: 'Cerveja Heineken lata 350ml', price: 8.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
+  { id: '28', name: 'Budweiser Lata', description: 'Cerveja Budweiser lata 350ml', price: 8.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
+  { id: '29', name: 'Heineken Long Neck', description: 'Cerveja Heineken long neck', price: 10.00, image: '/products/cerveja-lata.jpg', category: 'Cervejas' },
   
   // AGUA
-  { id: '43', name: 'Agua', description: 'Agua mineral 500ml', price: 2.50, image: '/products/agua.jpg', category: 'Bebidas' },
-  { id: '44', name: 'Agua com Gas', description: 'Agua mineral com gas 500ml', price: 3.00, image: '/products/agua.jpg', category: 'Bebidas' },
+  { id: '30', name: 'Agua', description: 'Agua mineral 500ml', price: 2.50, image: '/products/agua.jpg', category: 'Bebidas' },
+  { id: '31', name: 'Agua com Gas', description: 'Agua mineral com gas 500ml', price: 3.00, image: '/products/agua.jpg', category: 'Bebidas' },
   
   // SUCOS
-  { id: '45', name: 'Suco Copo', description: 'Suco natural - copo', price: 10.00, image: '/products/suco.jpg', category: 'Sucos' },
-  { id: '46', name: 'Suco 1L', description: 'Suco natural - 1 litro', price: 20.00, image: '/products/suco.jpg', category: 'Sucos' },
-  { id: '47', name: 'Suco 1,5L', description: 'Suco natural - 1,5 litros', price: 25.00, image: '/products/suco.jpg', category: 'Sucos' },
+  { id: '32', name: 'Suco', description: 'Suco natural', price: 10.00, image: '/products/suco.jpg', category: 'Sucos', sizes: [{ label: 'Copo', price: 10.00 }, { label: '1L', price: 20.00 }, { label: '1,5L', price: 25.00 }] },
   
   // CAIPIRINHAS
-  { id: '48', name: 'Caipirinha Maracuja', description: 'Caipirinha de maracuja', price: 20.00, image: '/products/caipirinha.jpg', category: 'Caipirinhas' },
-  { id: '49', name: 'Caipirinha Limao', description: 'Caipirinha tradicional de limao', price: 15.00, image: '/products/caipirinha.jpg', category: 'Caipirinhas' },
+  { id: '33', name: 'Caipirinha Maracuja', description: 'Caipirinha de maracuja', price: 20.00, image: '/products/caipirinha.jpg', category: 'Caipirinhas' },
+  { id: '34', name: 'Caipirinha Limao', description: 'Caipirinha tradicional de limao', price: 15.00, image: '/products/caipirinha.jpg', category: 'Caipirinhas' },
   
   // DOSES
-  { id: '50', name: 'Dose Whisky', description: 'Dose de whisky', price: 25.00, image: '/products/dose-whisky.jpg', category: 'Doses' },
-  { id: '51', name: 'Dose Campari', description: 'Dose de campari', price: 20.00, image: '/products/dose-whisky.jpg', category: 'Doses' },
-  { id: '52', name: 'Dose Jurupinga', description: 'Dose de jurupinga', price: 17.00, image: '/products/dose-whisky.jpg', category: 'Doses' },
+  { id: '35', name: 'Dose Whisky', description: 'Dose de whisky', price: 25.00, image: '/products/dose-whisky.jpg', category: 'Doses' },
+  { id: '36', name: 'Dose Campari', description: 'Dose de campari', price: 20.00, image: '/products/dose-whisky.jpg', category: 'Doses' },
+  { id: '37', name: 'Dose Jurupinga', description: 'Dose de jurupinga', price: 17.00, image: '/products/dose-whisky.jpg', category: 'Doses' },
   
   // REFRIGERANTES
-  { id: '53', name: 'Refrigerante Lata', description: 'Refrigerante lata 350ml', price: 5.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
-  { id: '54', name: 'Refrigerante 600ml', description: 'Refrigerante garrafa 600ml', price: 8.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
-  { id: '55', name: 'Refrigerante 2L', description: 'Refrigerante garrafa 2 litros', price: 10.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes' },
-  { id: '56', name: 'H2O', description: 'H2O 500ml', price: 6.00, image: '/products/agua.jpg', category: 'Refrigerantes' },
-  
-  // COCA-COLA
-  { id: '57', name: 'Coca-Cola Lata', description: 'Coca-Cola lata 350ml', price: 5.00, image: '/products/coca-cola.jpg', category: 'Refrigerantes' },
-  { id: '58', name: 'Coca-Cola 600ml', description: 'Coca-Cola garrafa 600ml', price: 8.00, image: '/products/coca-cola.jpg', category: 'Refrigerantes' },
-  { id: '59', name: 'Coca-Cola 1L', description: 'Coca-Cola garrafa 1 litro', price: 10.00, image: '/products/coca-cola.jpg', category: 'Refrigerantes' },
-  { id: '60', name: 'Coca-Cola 2L', description: 'Coca-Cola garrafa 2 litros', price: 14.00, image: '/products/coca-cola.jpg', category: 'Refrigerantes' },
-  { id: '61', name: 'Coca-Cola 2,5L', description: 'Coca-Cola garrafa 2,5 litros', price: 15.50, image: '/products/coca-cola.jpg', category: 'Refrigerantes' },
+  { id: '38', name: 'Refrigerante', description: 'Refrigerante', price: 5.00, image: '/products/refrigerante.jpg', category: 'Refrigerantes', sizes: [{ label: 'Lata', price: 5.00 }, { label: '600ml', price: 8.00 }, { label: '2L', price: 10.00 }] },
+  { id: '39', name: 'H2O', description: 'H2O 500ml', price: 6.00, image: '/products/agua.jpg', category: 'Refrigerantes' },
+  { id: '40', name: 'Coca-Cola', description: 'Coca-Cola', price: 5.00, image: '/products/coca-cola.jpg', category: 'Refrigerantes', sizes: [{ label: 'Lata', price: 5.00 }, { label: '600ml', price: 8.00 }, { label: '1L', price: 10.00 }, { label: '2L', price: 14.00 }, { label: '2,5L', price: 15.50 }] },
 ]
 
 const initialCategories = ['Porcoes', 'Acompanhamentos', 'Cervejas', 'Bebidas', 'Sucos', 'Caipirinhas', 'Doses', 'Refrigerantes']
@@ -220,13 +197,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (productsRes.ok) {
           const productsData = await productsRes.json()
           if (productsData.length > 0) {
-            setProductsState(productsData.map((p: { id: number; name: string; description: string; price: string; image: string; category: string }) => ({
+            setProductsState(productsData.map((p: { id: number; name: string; description: string; price: string; image: string; category: string; sizes?: ProductSize[] | string }) => ({
               id: p.id.toString(),
               name: p.name,
               description: p.description,
               price: parseFloat(p.price),
               image: p.image,
-              category: p.category
+              category: p.category,
+              sizes: p.sizes ? (typeof p.sizes === 'string' ? JSON.parse(p.sizes) : p.sizes) : undefined
             })))
           }
         }
@@ -365,31 +343,46 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCategories(prev => prev.filter(c => c !== category))
   }, [])
 
-  const addToCart = useCallback((product: Product) => {
+  const addToCart = useCallback((product: Product, selectedSize?: string) => {
+    const sizeObj = selectedSize && product.sizes ? product.sizes.find(s => s.label === selectedSize) : undefined
+    const unitPrice = sizeObj ? sizeObj.price : product.price
+    const cartItemId = selectedSize ? `${product.id}-${selectedSize}` : product.id
+
     setCart(prev => {
-      const existing = prev.find(item => item.id === product.id)
+      const existing = prev.find(item => {
+        const existingCartId = item.selectedSize ? `${item.id}-${item.selectedSize}` : item.id
+        return existingCartId === cartItemId
+      })
       if (existing) {
-        return prev.map(item =>
-          item.id === product.id
+        return prev.map(item => {
+          const existingCartId = item.selectedSize ? `${item.id}-${item.selectedSize}` : item.id
+          return existingCartId === cartItemId
             ? { ...item, quantity: item.quantity + 1 }
             : item
-        )
+        })
       }
-      return [...prev, { ...product, quantity: 1 }]
+      return [...prev, { ...product, quantity: 1, selectedSize, unitPrice }]
     })
   }, [])
 
-  const removeFromCart = useCallback((id: string) => {
-    setCart(prev => prev.filter(item => item.id !== id))
+  const removeFromCart = useCallback((cartItemId: string) => {
+    setCart(prev => prev.filter(item => {
+      const id = item.selectedSize ? `${item.id}-${item.selectedSize}` : item.id
+      return id !== cartItemId
+    }))
   }, [])
 
-  const updateQuantity = useCallback((id: string, quantity: number) => {
+  const updateQuantity = useCallback((cartItemId: string, quantity: number) => {
     if (quantity <= 0) {
-      setCart(prev => prev.filter(item => item.id !== id))
+      setCart(prev => prev.filter(item => {
+        const id = item.selectedSize ? `${item.id}-${item.selectedSize}` : item.id
+        return id !== cartItemId
+      }))
     } else {
-      setCart(prev => prev.map(item =>
-        item.id === id ? { ...item, quantity } : item
-      ))
+      setCart(prev => prev.map(item => {
+        const id = item.selectedSize ? `${item.id}-${item.selectedSize}` : item.id
+        return id === cartItemId ? { ...item, quantity } : item
+      }))
     }
   }, [])
 
@@ -397,7 +390,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCart([])
   }, [])
 
-  const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  const cartTotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0)
 
   const addCustomer = useCallback((customer: Customer) => {
