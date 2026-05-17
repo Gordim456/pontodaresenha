@@ -91,8 +91,7 @@ export function CheckoutModal({ isOpen, onClose, defaultOrderType = 'delivery' }
     if (formData.phone) message += `*Telefone:* ${formData.phone}\n`
     message += '\n*Itens:*\n'
     cart.forEach(item => {
-      const sizeSuffix = item.selectedSize ? ` (${item.selectedSize})` : ''
-      message += `• ${item.quantity}x ${item.name}${sizeSuffix} - ${formatPrice(item.unitPrice * item.quantity)}\n`
+      message += `• ${item.quantity}x ${item.name} - ${formatPrice(item.price * item.quantity)}\n`
     })
     message += `\n*Subtotal:* ${formatPrice(cartTotal)}\n`
     if (orderType === 'delivery' && deliveryFee > 0) {
@@ -506,18 +505,12 @@ export function CheckoutModal({ isOpen, onClose, defaultOrderType = 'delivery' }
 
                   {/* Resumo */}
                   <div className="w-full rounded-xl border border-border/50 bg-secondary/30 p-4 text-left space-y-1.5">
-                    {cart.map((item) => {
-                      const cartItemId = item.selectedSize ? `${item.id}-${item.selectedSize}` : item.id
-                      return (
-                      <div key={cartItemId} className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">
-                          {item.quantity}x {item.name}
-                          {item.selectedSize && <span className="text-xs"> ({item.selectedSize})</span>}
-                        </span>
-                        <span className="text-foreground font-medium">{formatPrice(item.unitPrice * item.quantity)}</span>
+                    {cart.map(item => (
+                      <div key={item.id} className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">{item.quantity}x {item.name}</span>
+                        <span className="text-foreground font-medium">{formatPrice(item.price * item.quantity)}</span>
                       </div>
-                      )
-                    })}
+                    ))}
                     {orderType === 'delivery' && deliveryFee > 0 && (
                       <div className="flex justify-between text-sm">
                         <span className="text-muted-foreground">Taxa de entrega</span>
